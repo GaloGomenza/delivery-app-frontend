@@ -17,4 +17,5 @@ export interface Order{
     status : string;
     lastUpdate : Date;
     paymentType : string;
+    reviewed?: boolean;
 }

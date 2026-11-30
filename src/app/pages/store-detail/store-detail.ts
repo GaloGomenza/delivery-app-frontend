@@ -8,10 +8,11 @@ import { AuthService } from '../../auth/service/auth-service';
 import { Product } from '../../models/Product';
 import { CurrencyPipe } from '@angular/common';
 import { CartService } from '../../services/cart-service';
+import { StoreReviews } from '../store-reviews/store-reviews';
 
 @Component({
   selector: 'app-store-detail',
-  imports: [RouterLink, CurrencyPipe],
+  imports: [RouterLink, CurrencyPipe, StoreReviews],
   templateUrl: './store-detail.html',
   styleUrl: './store-detail.css',
 })
@@ -42,34 +43,33 @@ export class StoreDetail implements OnInit {
   ngOnInit(): void {
     this.service.getStoreById(this.storeId).subscribe({
       next: (info) => this.store.set(info),
-      error: (e) => console.log(e)
-    })
+      error: (e) => console.log(e),
+    });
 
     if (this.esConsumidor) {
       if (navigator.geolocation) {
-
-        navigator.geolocation.getCurrentPosition((position) => {
-
-          const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
-          this.ubicacion = {
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-            distance: 10000
-          };
-
-          this.cargarProductos();
-
-        }, () => {
-          alert('No se pudo obtener la geolocalizacion.\nPara poder visualizar productos activa la geolocalizacion en tu navegador o dispostivo');
-        }
-
-        )
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            // 1. Si el navegador da permiso, usa las coordenadas reales
+            this.ubicacion = {
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+              distance: 10000,
+            };
+            this.cargarProductos();
+          },
+          () => {
+            // 2. Fallback: si rechaza o falla el GPS, usa la provisoria y carga igual
+            this.ubicacion = Ubicacion_provisoria;
+            this.cargarProductos();
+          }
+        );
       } else {
-        alert('Geolocalizacion no soportada por el navegador\nPara poder visualizar productos activa la geolocalizacion en tu navegador o dispostivo');
+        // 3. Fallback: si el navegador no soporta geolocalización, usa la provisoria
+        this.ubicacion = Ubicacion_provisoria;
+        this.cargarProductos();
       }
-
     } else {
-
       this.cargarProductos();
     }
   }

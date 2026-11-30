@@ -7,6 +7,10 @@
     <p class="error">{{ orderService.error() }}</p>
   }
 
+  @if (mensajeResena()) {
+    <p class="mensaje-exito">{{ mensajeResena() }}</p>
+  }
+
   @if (orderService.orders().length == 0) {
     <p>No tienes pedidos</p>
   } @else {
@@ -16,15 +20,29 @@
           <div class="pedido-header">
             <span class="badge-pedido">Pedido #{{ order?.id }}</span>
 
-            <a [routerLink]="['/orders', order.id]" class="btn-ver-pedido">
-              Ver este pedido
-            </a>
+            <div class="acciones-pedido">
+              @if (order.status === 'COMPLETED' && !order.reviewed) {
+                <button
+                  type="button"
+                  class="btn-resenar"
+                  (click)="abrirModalResena(order)"
+                >
+                  ★ Dejar reseña
+                </button>
+              } @else if (order.status === 'COMPLETED' && order.reviewed) {
+                <span class="badge-resenado">Ya reseñado ✓</span>
+              }
+
+              <a [routerLink]="['/orders', order.id]" class="btn-ver-pedido">
+                Ver este pedido
+              </a>
+            </div>
           </div>
 
           <div class="datos-pedido">
             <div class="grupo-dato">
-              <b>ID Comercio</b>
-              <span>{{ order.storeId }}</span>
+              <b>Comercio</b>
+              <span>{{ order.storeName || ('ID #' + order.storeId) }}</span>
             </div>
 
             <div class="grupo-dato">
@@ -36,6 +54,64 @@
           </div>
         </article>
       }
+    </div>
+  }
+
+  <!-- Modal para crear reseña -->
+  @if (pedidoAResenar(); as pedido) {
+    <div class="modal-backdrop" (click)="cerrarModalResena()">
+      <div class="modal-resena" (click)="$event.stopPropagation()">
+        <h3>Reseñar {{ pedido.storeName || ('comercio #' + pedido.storeId) }}</h3>
+        <p class="subtitulo-modal">Pedido #{{ pedido.id }}</p>
+
+        <div class="selector-estrellas">
+          <label>Tu calificación:</label>
+          <div class="estrellas-input">
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              <button
+                type="button"
+                class="btn-estrella"
+                [class.activa]="star <= (hoverRating() || rating())"
+                (mouseenter)="hoverRating.set(star)"
+                (mouseleave)="hoverRating.set(0)"
+                (click)="rating.set(star)"
+              >
+                ★
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="campo-comentario">
+          <label for="comentarioResena">Comentario (opcional):</label>
+          <textarea
+            id="comentarioResena"
+            rows="3"
+            maxlength="500"
+            placeholder="Contá qué te pareció el pedido..."
+            [ngModel]="comment()"
+            (ngModelChange)="comment.set($event)"
+          ></textarea>
+        </div>
+
+        @if (errorResena()) {
+          <p class="error">{{ errorResena() }}</p>
+        }
+
+        <div class="modal-acciones">
+          <button type="button" class="btn-cancelar" (click)="cerrarModalResena()">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn-enviar-resena"
+            [disabled]="enviandoResena() || rating() < 1"
+            (click)="enviarResena()"
+          >
+            {{ enviandoResena() ? 'Enviando...' : 'Publicar reseña' }}
+          </button>
+        </div>
+      </div>
     </div>
   }
 </div>
