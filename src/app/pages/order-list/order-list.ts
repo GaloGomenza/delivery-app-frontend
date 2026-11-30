@@ -1,13 +1,13 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms'; // 1. Importar FormsModule
+import { FormsModule } from '@angular/forms'; 
 import { RouterLink } from '@angular/router';
 import { OrderResponse } from '../../models/OrderResponse';
 import { OrderService } from '../../services/order-service';
-import { ReviewService } from '../../services/review-service'; // 1. Importar ReviewService
+import { ReviewService } from '../../services/review-service'; 
 
 @Component({
   selector: 'app-order-list',
-  imports: [RouterLink, FormsModule], // 2. Agregar FormsModule acá
+  imports: [RouterLink, FormsModule], 
   templateUrl: './order-list.html',
   styleUrl: './order-list.css',
 })
@@ -26,7 +26,7 @@ export class OrderList implements OnInit {
   mensajeResena = signal<string | null>(null);
 
   ngOnInit(): void {
-    // Mantené acá la línea que ya tenías para cargar tus pedidos
+    this.orderService.getMyOrders();
   }
 
   // 5. Métodos para abrir, cerrar y enviar la reseña
