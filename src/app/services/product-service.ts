@@ -25,18 +25,17 @@ export class ProductService {
       .set('size', query.size)
       .set('sortBy', query.sortBy)
       .set('direction', query.direction);
- 
+
     if (filter.name?.trim()) params = params.set('name', filter.name.trim());
     if (filter.status) params = params.set('status', filter.status);
     if (filter.storeId != null) params = params.set('storeId', filter.storeId);
-
     if (filter.location) {
-  params = params
-    .set('latitude', filter.location.latitude)
-    .set('longitude', filter.location.longitude)
-    .set('distance', filter.location.distance);
-}
- 
+      params = params
+        .set('latitude', filter.location.latitude)
+        .set('longitude', filter.location.longitude)
+        .set('distance', filter.location.distance);
+    }
+
     return this.http.get<PaginationResult<Product>>(this.apiUrl, { params });
   }
  

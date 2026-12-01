@@ -1,0 +1,143 @@
+<section class="reviews-section">
+  <div class="reviews-header">
+    <h3>Reseñas del comercio</h3>
+
+    @if (summary(); as s) {
+      <div class="resumen-puntaje">
+        <span class="promedio-numero">{{ s.averageRating.toFixed(1) }}</span>
+        <span class="estrellas-display">
+          @for (star of stars; track star) {
+            <span [class.activa]="star <= Math.round(s.averageRating)">★</span>
+          }
+        </span>
+        <span class="total-opiniones">({{ s.totalReviews }} reseñas)</span>
+      </div>
+    }
+  </div>
+
+  <!-- Barra de filtros y ordenamiento -->
+  <div class="reviews-controles">
+    <div class="filtro-grupo">
+      <label>Puntaje:</label>
+      <div class="pills-puntaje">
+        <button
+          type="button"
+          [class.activo]="selectedRating() === null"
+          (click)="filtrarPorPuntaje(null)"
+        >
+          Todas
+        </button>
+        @for (star of [5, 4, 3, 2, 1]; track star) {
+          <button
+            type="button"
+            [class.activo]="selectedRating() === star"
+            (click)="filtrarPorPuntaje(star)"
+          >
+            {{ star }} ★
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="filtros-fila">
+      <div class="filtro-grupo">
+        <label for="dateFrom">Desde:</label>
+        <input
+          id="dateFrom"
+          type="date"
+          [ngModel]="dateFrom()"
+          (ngModelChange)="dateFrom.set($event); aplicarFiltroFecha()"
+        />
+      </div>
+
+      <div class="filtro-grupo">
+        <label for="dateTo">Hasta:</label>
+        <input
+          id="dateTo"
+          type="date"
+          [ngModel]="dateTo()"
+          (ngModelChange)="dateTo.set($event); aplicarFiltroFecha()"
+        />
+      </div>
+
+      <div class="filtro-grupo">
+        <label for="ordenReviews">Ordenar por:</label>
+        <select
+          id="ordenReviews"
+          [ngModel]="sortBy() + '-' + direction()"
+          (ngModelChange)="cambiarOrden($event)"
+        >
+          <option value="createdAt-desc">Más recientes</option>
+          <option value="createdAt-asc">Más antiguas</option>
+          <option value="rating-desc">Mayor puntaje</option>
+          <option value="rating-asc">Menor puntaje</option>
+        </select>
+      </div>
+
+      @if (selectedRating() !== null || dateFrom() || dateTo()) {
+        <button type="button" class="btn-limpiar" (click)="limpiarFiltros()">
+          Limpiar filtros
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="error-texto">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p>Cargando reseñas...</p>
+  } @else if (reviews().length === 0) {
+    <p class="sin-resenas">No hay reseñas que coincidan con los filtros seleccionados.</p>
+  } @else {
+    <div class="lista-reviews">
+      @for (r of reviews(); track r.id) {
+        <article class="tarjeta-review">
+          <div class="review-top">
+            <div>
+              <strong class="autor-review">{{ r.consumerName }}</strong>
+              <span class="fecha-review">{{ r.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+
+            <div class="estrellas-display" [attr.aria-label]="r.rating + ' de 5 estrellas'">
+              @for (star of stars; track star) {
+                <span [class.activa]="star <= r.rating">★</span>
+              }
+            </div>
+          </div>
+
+          @if (r.comment) {
+            <p class="comentario-review">{{ r.comment }}</p>
+          }
+
+          @if (r.items?.length) {
+            <div class="items-pedidos">
+              <span class="label-pidio">Pidió:</span>
+              @for (item of r.items; track $index) {
+                <span class="chip-producto">
+                  {{ item.quantity }}x {{ item.productName }}
+                </span>
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+
+    <div class="paginacion">
+      <button type="button" (click)="irAPagina(page() - 1)" [disabled]="page() === 0">
+        Anterior
+      </button>
+
+      <span>
+        Página {{ page() + 1 }} de {{ totalPages() || 1 }}
+        · {{ totalElements() }} reseñas
+      </span>
+
+      <button type="button" (click)="irAPagina(page() + 1)" [disabled]="page() + 1 >= totalPages()">
+        Siguiente
+      </button>
+    </div>
+  }
+</section>
