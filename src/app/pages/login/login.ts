@@ -37,4 +37,27 @@ export class Login {
     }
   }
 
+  reenviarVerificacion() {
+
+    const email = this.formulario.controls['email'].value.trim();
+
+    if (!email || this.formulario.controls['email'].invalid) {
+        this.formulario.controls['email'].markAsTouched();
+        return;
+    }
+
+    this.authService.resendVerification(email).subscribe({
+
+        next: (response) => {
+            this.authService.error.set(response.message);
+        },
+
+        error: (err) => {
+            this.authService.error.set(
+                err.error?.message ?? 'No se pudo reenviar el correo.'
+            );
+        }
+    });
+}
+
 }
