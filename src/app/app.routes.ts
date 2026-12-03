@@ -20,6 +20,7 @@ import { OrderStoreList } from './pages/order-store-list/order-store-list';
 import { Cart } from './pages/cart/cart';
 import { cartLeaveGuard } from './guards/cart-leave-guard';
 import { roleMerchantGuardFn } from './guards/role-merchant.guard.fn';
+import { VerifyEmail } from './pages/verify-email/verify-email';
 
 export const routes: Routes = [
     {
@@ -134,6 +135,11 @@ export const routes: Routes = [
         title: 'Mi carrito',
         canActivate: [authGuardFn],
         canDeactivate: [cartLeaveGuard]
+    },
+    {
+    path: 'verify-email',
+    component: VerifyEmail,
+    title: 'Verificación de correo'
     },
 
 ];
