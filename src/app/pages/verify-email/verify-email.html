@@ -1,0 +1,106 @@
+
+<main class="verification-container">
+
+    <div class="verification-card">
+
+        @if (state() === 'pending') {
+
+            <h2>Revisá tu correo electrónico</h2>
+
+            <p>
+                Te enviamos un correo con un enlace para verificar
+                tu cuenta de DeliveryApp.
+            </p>
+
+            <p>
+                Una vez que verifiques tu dirección,
+                vas a poder iniciar sesión.
+            </p>
+
+        }
+
+        @if (state() === 'verifying') {
+
+            <h2>Verificando correo...</h2>
+
+            <p>
+                Estamos comprobando tu enlace de verificación.
+            </p>
+
+        }
+
+        @if (state() === 'verified') {
+
+            <h2>¡Correo verificado!</h2>
+
+            <p>{{ message() }}</p>
+
+            <a routerLink="/login">
+                Iniciar sesión
+            </a>
+
+        }
+
+        @if (state() === 'error') {
+
+            <h2>No se pudo verificar el correo</h2>
+
+            <p>{{ message() }}</p>
+
+        }
+
+        @if (state() !== 'verifying' && state() !== 'verified') {
+
+            <hr>
+
+            <h3>¿No recibiste el correo?</h3>
+
+            <p>
+                Podés solicitar que te enviemos un nuevo enlace
+                de verificación.
+            </p>
+
+            <form [formGroup]="formulario">
+
+                <div>
+                    <label for="email">Correo electrónico</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        formControlName="email"
+                    >
+                </div>
+
+                @if (
+                    formulario.controls.email.invalid &&
+                    formulario.controls.email.touched
+                ) {
+                    <p class="error-text">
+                        Ingresá un correo electrónico válido.
+                    </p>
+                }
+
+                <button
+                    type="button"
+                    (click)="resendEmail()"
+                    [disabled]="formulario.invalid"
+                >
+                    Reenviar correo
+                </button>
+
+            </form>
+
+            @if (message() && state() === 'pending') {
+                <p>{{ message() }}</p>
+            }
+
+            <a routerLink="/login">
+                Volver al inicio de sesión
+            </a>
+
+        }
+
+    </div>
+
+</main>
