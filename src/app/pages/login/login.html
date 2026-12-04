@@ -7,23 +7,26 @@
                 <div>
                     <label for="email">Email</label>
                     <input type="email" formControlName="email" id="email">
-                    @if (formulario.controls['email'].errors  && formulario.controls['email'].touched) {
-                        @if(formulario.controls['email'].hasError('required')){
-                            <p>Campo requerido</p>
-                        }
+                    @if (formulario.controls['email'].errors && formulario.controls['email'].touched) {
+                    @if(formulario.controls['email'].hasError('required')){
+                    <p>Campo requerido</p>
+                    }
                     }
                 </div>
                 <div>
                     <label for="password">Contraseña</label>
                     <input type="password" formControlName="password" id="password">
-                    @if (formulario.controls['password'].errors  && formulario.controls['password'].touched) {
-                        @if(formulario.controls['password'].hasError('required')){
-                            <p>Campo requerido</p>
-                        }
+                    @if (formulario.controls['password'].errors && formulario.controls['password'].touched) {
+                    @if(formulario.controls['password'].hasError('required')){
+                    <p>Campo requerido</p>
+                    }
                     }
 
                 </div>
-                
+
+                <a routerLink="/forgot-password" class="forgot-password-link">
+                    ¿Olvidaste tu contraseña?
+                </a>
 
                 <button (click)="iniciarSesion()" [disabled]="formulario.invalid">Iniciar Sesión</button>
 
@@ -32,8 +35,16 @@
 
         </div>
         @if (authService.error() != null) {
-            <p>Error: {{authService.error()}}</p>
-  
+        <p>Error: {{authService.error()}}</p>
+
+        }
+
+        @if (authService.needsEmailVerification()) {
+
+        <button type="button" (click)="reenviarVerificacion()">
+            Reenviar correo de verificación
+        </button>
+
         }
 
     </div>
