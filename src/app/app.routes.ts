@@ -21,6 +21,9 @@ import { Cart } from './pages/cart/cart';
 import { cartLeaveGuard } from './guards/cart-leave-guard';
 import { roleMerchantGuardFn } from './guards/role-merchant.guard.fn';
 import { DeliveryAddress } from './pages/delivery-address/delivery-address';
+import { VerifyEmail } from './pages/verify-email/verify-email';
+import { ForgotPassword } from './pages/forgot-password/forgot-password';
+import { ResetPassword } from './pages/reset-password/reset-password';
 
 export const routes: Routes = [
     {
@@ -141,6 +144,23 @@ export const routes: Routes = [
         title: 'Mi carrito',
         canActivate: [authGuardFn],
         canDeactivate: [cartLeaveGuard]
+    },
+    {
+        path: 'verify-email',
+        component: VerifyEmail,
+        title: 'Verificación de correo'
+    },
+    {
+        path: 'forgot-password',
+        component: ForgotPassword,
+        title: 'Recuperar contraseña',
+        canActivate: [authGuardFnLogin]
+    },
+    {
+        path: 'reset-password',
+        component: ResetPassword,
+        title: 'Restablecer contraseña',
+        canActivate: [authGuardFnLogin]
     },
 
 ];
