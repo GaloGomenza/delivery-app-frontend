@@ -22,6 +22,9 @@ export class AuthService {
     private apiLoginUrl = "api/v1/auth/login";
     private apiVerifyEmailUrl = "api/v1/auth/verify-email";
     private apiResendVerificationUrl = "api/v1/auth/resend-verification";
+    private apiForgotPasswordUrl = "api/v1/auth/forgot-password";
+    private apiValidateResetTokenUrl = "api/v1/auth/validate-reset-token";
+    private apiResetPasswordUrl = "api/v1/auth/reset-password";
     private router = inject(Router);
 
     public isUserLogged = signal<boolean>(false);
@@ -194,5 +197,32 @@ export class AuthService {
             this.isUserLogged.set(true);
             this.userService.getMyProfile();
         }
+    }
+
+    forgotPassword(email: string): Observable<MessageResponse> {
+
+        return this.http.post<MessageResponse>(
+            this.apiForgotPasswordUrl,
+            { email }
+        );
+    }
+
+    validateResetToken(token: string): Observable<MessageResponse> {
+
+        return this.http.post<MessageResponse>(
+            this.apiValidateResetTokenUrl,
+            { token }
+        );
+    }
+
+    resetPassword(
+        token: string,
+        newPassword: string
+    ): Observable<MessageResponse> {
+
+        return this.http.post<MessageResponse>(
+            this.apiResetPasswordUrl,
+            { token, newPassword }
+        );
     }
 }
