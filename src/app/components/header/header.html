@@ -4,6 +4,9 @@
     <a routerLink="home"><p>DELIVERY APP</p></a>
 
     <div>
+        @if (authService.loggedUser()?.role == 'ROLE_CONSUMER') {
+            <a routerLink="myAddresses">Cambiar Direccion de Envio</a>
+        }
         <a routerLink="myProfile">{{displayName()}}</a>
         <a href=# (click)="authService.logout()">Cerrar Sesión</a>
     </div>

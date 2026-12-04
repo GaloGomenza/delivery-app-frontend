@@ -1,0 +1,38 @@
+<div class='contenedor'>
+    @if (authService.loggedUser() != null) {
+
+    }
+    @if ((authService.loggedUser()?.role == 'ROLE_CONSUMER')){
+
+
+    <h3>Direccion de Envio</h3>
+
+        No tienes dirección de envio
+ 
+    <br>
+    <br>
+    <br>
+    <h4>Agregar nueva dirección</h4>
+
+    @if (deliveryAddressService.latitude() == null && deliveryAddressService.longitude() == null){
+ 
+        <app-envio-geocode></app-envio-geocode>
+ 
+    }
+    @else{
+        <app-envio-map></app-envio-map>
+    }
+
+    Test Data:
+    {{deliveryAddressService.address()}}
+    {{deliveryAddressService.latitude()}}
+    {{deliveryAddressService.longitude()}}
+
+    }
+   
+
+
+
+
+</div>
+

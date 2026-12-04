@@ -5,6 +5,7 @@ import { StoreService } from '../../services/store-service';
 import { PageQuery, StoreSortBy } from '../../models/Pagination';
 import { Store } from '../../models/Store';
 
+
 @Component({
   selector: 'app-home',
   imports: [RouterLink],
