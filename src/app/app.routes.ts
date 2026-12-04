@@ -20,6 +20,7 @@ import { OrderStoreList } from './pages/order-store-list/order-store-list';
 import { Cart } from './pages/cart/cart';
 import { cartLeaveGuard } from './guards/cart-leave-guard';
 import { roleMerchantGuardFn } from './guards/role-merchant.guard.fn';
+import { DeliveryAddress } from './pages/delivery-address/delivery-address';
 import { VerifyEmail } from './pages/verify-email/verify-email';
 import { ForgotPassword } from './pages/forgot-password/forgot-password';
 import { ResetPassword } from './pages/reset-password/reset-password';
@@ -52,6 +53,12 @@ export const routes: Routes = [
         path: 'myProfile',
         component: MyProfile,
         title: 'Mi Perfil',
+        canActivate: [authGuardFn]
+    },
+    {
+        path: 'myAddresses',
+        component: DeliveryAddress,
+        title: 'Mis direcciones de envio',
         canActivate: [authGuardFn]
     },
     {
