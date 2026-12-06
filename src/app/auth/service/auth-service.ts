@@ -186,18 +186,25 @@ export class AuthService {
 
 
     private logUser(token: string) {
-        let decodedToken = this.tokenService.decodeToken(token);
-        if (decodedToken != null) {
-            let loggedUser: LoggedUser = {
-                email: decodedToken.sub,
-                role: decodedToken.authorities[0]
-            }
-            this.setUserIntoStorage(loggedUser);
-            this.loggedUser.set(this.getUserFromStorage());
-            this.isUserLogged.set(true);
+
+    let decodedToken = this.tokenService.decodeToken(token);
+
+    if (decodedToken != null) {
+
+        let loggedUser: LoggedUser = {
+            email: decodedToken.sub,
+            role: decodedToken.authorities[0]
+        };
+
+        this.setUserIntoStorage(loggedUser);
+        this.loggedUser.set(this.getUserFromStorage());
+        this.isUserLogged.set(true);
+
+        if (loggedUser.role !== 'ROLE_ADMINISTRATOR') {
             this.userService.getMyProfile();
         }
     }
+}
 
     forgotPassword(email: string): Observable<MessageResponse> {
 
