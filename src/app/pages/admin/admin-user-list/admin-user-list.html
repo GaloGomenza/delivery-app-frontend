@@ -1,1 +1,110 @@
-<p>admin-user-list works!</p>
+<section>
+    <h2>Administrar usuarios</h2>
+
+    <a routerLink="/home">Volver al inicio</a>
+
+    <h3>Filtros</h3>
+
+    <div>
+        <label>
+            ID:
+            <input type="number" [(ngModel)]="filtro.id">
+        </label>
+
+        <label>
+            Nombre:
+            <input type="text" [(ngModel)]="filtro.name">
+        </label>
+
+        <label>
+            Apellido:
+            <input type="text" [(ngModel)]="filtro.lastName">
+        </label>
+
+        <label>
+            Email:
+            <input type="text" [(ngModel)]="filtro.email">
+        </label>
+
+        <label>
+            Rol:
+            <select [(ngModel)]="filtro.role">
+                <option value="">Todos</option>
+                <option value="ROLE_ADMINISTRATOR">Administrador</option>
+                <option value="ROLE_MERCHANT">Comerciante</option>
+                <option value="ROLE_RIDER">Repartidor</option>
+                <option value="ROLE_CONSUMER">Consumidor</option>
+            </select>
+        </label>
+
+        <label>
+            Verificación de correo:
+            <select [(ngModel)]="filtro.emailVerified">
+                <option [ngValue]="null">Todos</option>
+                <option [ngValue]="true">Verificado</option>
+                <option [ngValue]="false">No verificado</option>
+            </select>
+        </label>
+
+        <button type="button" (click)="aplicarFiltros()">Buscar</button>
+        <button type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
+    </div>
+
+    @if (error()) {
+        <p>{{ error() }}</p>
+    }
+
+    @if (loading()) {
+        <p>Cargando usuarios...</p>
+    } @else if (users().length === 0) {
+        <p>No se encontraron usuarios.</p>
+    } @else {
+
+        <table>
+            <thead>
+                <tr>
+                    <th><button (click)="ordenar('id')">ID{{ flecha('id') }}</button></th>
+                    <th><button (click)="ordenar('name')">Nombre{{ flecha('name') }}</button></th>
+                    <th><button (click)="ordenar('lastName')">Apellido{{ flecha('lastName') }}</button></th>
+                    <th><button (click)="ordenar('email')">Email{{ flecha('email') }}</button></th>
+                    <th><button (click)="ordenar('role')">Rol{{ flecha('role') }}</button></th>
+                    <th>Correo verificado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @for (user of users(); track user.id) {
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.lastName }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.role }}</td>
+                        <td>{{ user.emailVerified ? 'Sí' : 'No' }}</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div>
+            <button
+                type="button"
+                (click)="irAPagina(page() - 1)"
+                [disabled]="page() === 0">
+                Anterior
+            </button>
+
+            <span>
+                Página {{ page() + 1 }} de {{ totalPages() }}
+                · {{ totalElements() }} usuarios
+            </span>
+
+            <button
+                type="button"
+                (click)="irAPagina(page() + 1)"
+                [disabled]="page() + 1 >= totalPages()">
+                Siguiente
+            </button>
+        </div>
+    }
+</section>
