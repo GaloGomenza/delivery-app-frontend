@@ -55,7 +55,29 @@
 
     }
 
+    @else if (authService.loggedUser()?.role == 'ROLE_ADMINISTRATOR') {
 
+    <h3>Panel de Administrador</h3>
+
+    <p>
+        <a [routerLink]="['/admin/users']">
+            Ver todos los usuarios
+        </a>
+    </p>
+
+    <p>
+        <a [routerLink]="['/admin/stores']">
+            Ver todos los comercios
+        </a>
+    </p>
+
+    <p>
+        <a [routerLink]="['/admin/products']">
+            Ver todos los productos
+        </a>
+    </p>
+
+    }
 
 
 
