@@ -24,6 +24,10 @@ import { DeliveryAddress } from './pages/delivery-address/delivery-address';
 import { VerifyEmail } from './pages/verify-email/verify-email';
 import { ForgotPassword } from './pages/forgot-password/forgot-password';
 import { ResetPassword } from './pages/reset-password/reset-password';
+import { AdminUserList } from './pages/admin/admin-user-list/admin-user-list';
+import { AdminStoreList } from './pages/admin/admin-store-list/admin-store-list';
+import { AdminProductList } from './pages/admin/admin-product-list/admin-product-list';
+import { roleAdministratorGuardFn } from './auth/guards/role-administrator.guard.fn';
 
 export const routes: Routes = [
     {
@@ -161,6 +165,24 @@ export const routes: Routes = [
         component: ResetPassword,
         title: 'Restablecer contraseña',
         canActivate: [authGuardFnLogin]
+    },
+    {
+        path: 'admin/users',
+        component: AdminUserList,
+        title: 'Administrar usuarios',
+        canActivate: [roleAdministratorGuardFn]
+    },
+    {
+        path: 'admin/stores',
+        component: AdminStoreList,
+        title: 'Administrar comercios',
+        canActivate: [roleAdministratorGuardFn]
+    },
+    {
+        path: 'admin/products',
+        component: AdminProductList,
+        title: 'Administrar productos',
+        canActivate: [roleAdministratorGuardFn]
     },
 
 ];
