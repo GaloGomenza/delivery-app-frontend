@@ -3,11 +3,12 @@ import { inject, Injectable, signal } from '@angular/core';
 import { OrderResponse } from '../models/OrderResponse';
 import { UpdateOrderStatusRequest } from '../models/UpdateOrderStatusRequest';
 import { Router } from '@angular/router';
-import { PageQuery, PaginationResult } from '../models/Pagination';
+import { OrderSortBy, PageQuery, PaginationResult } from '../models/Pagination';
 import { Observable } from 'rxjs';
 import { Order } from '../models/Order';
 import { CreateOrderRequest } from '../models/CreateOrderRequest';
 import { UpdateOrderLocationRequest } from '../models/UpdateOrderLocationRequest';
+
 
 export interface OrderFilter {
   status?: string;
@@ -67,16 +68,22 @@ export class OrderService {
         }
     }
 
-    getUnassignedOrders() {
-        this.http.get<OrderResponse[]>(this.url + '/unassigned').subscribe({
-            next: (data) => {
-                this.orders.set(data);
-            },
-            error: () => {
-                this.error.set('No se pudieron cargar los pedidos');
-            }
-        });
+    getUnassignedOrders(
+    query: PageQuery,
+    search?: string
+  ): Observable<PaginationResult<OrderResponse>> {
+    let params = new HttpParams()
+      .set('page', query.page)
+      .set('size', query.size)
+      .set('sortBy', query.sortBy)
+      .set('direction', query.direction);
+
+    if (search?.trim()) {
+      params = params.set('search', search.trim());
     }
+
+    return this.http.get<PaginationResult<OrderResponse>>(this.url + '/unassigned', { params });
+  }
 
     updateOrderStatus(orderId: number, body: UpdateOrderStatusRequest) {
         this.http.patch<OrderResponse>(this.url + '/' + orderId + '/status', body).subscribe({

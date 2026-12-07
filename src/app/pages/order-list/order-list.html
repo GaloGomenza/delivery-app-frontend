@@ -15,7 +15,7 @@
     <p>No tienes pedidos</p>
   } @else {
     <div class="lista-pedidos">
-      @for (order of orderService.orders(); track order.id ?? $index) {
+      @for (order of sortedOrders(); track order.id) {
         <article class="tarjeta-pedido">
           <div class="pedido-header">
             <b>Comercio</b> <span>{{ order.storeName }}</span>
