@@ -4,8 +4,6 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { OrderService } from '../../services/order-service';
 import { UpdateOrderStatusRequest } from '../../models/UpdateOrderStatusRequest';
 import { AuthService } from '../../auth/service/auth-service';
-import { ProductService } from '../../services/product-service';
-import { Product } from '../../models/Product';
 import { Icon, LeafletMap, Marker, TileLayer } from 'leaflet';
 import { StoreService } from '../../services/store-service';
 
@@ -21,12 +19,9 @@ export class OrderStatusPage implements OnInit, AfterViewInit, OnDestroy {
     orderService = inject(OrderService);
     authService = inject(AuthService);
     storeService = inject(StoreService);
-    productService = inject(ProductService);
 
     orderId: number = 0;
     refreshId: number | null = null;
-
-    productsInOrder = signal<Product[]>([]);
 
     private map!: any;
     private orderMarker: Marker | undefined;
@@ -72,16 +67,12 @@ export class OrderStatusPage implements OnInit, AfterViewInit, OnDestroy {
         }
         this.orderService.getOrderById(this.orderId);
         this.updateMap();
-        this.getProductsInOrder();
         this.updateOrderCoords();
 
         this.refreshId = window.setInterval(() => {
             this.orderService.getOrderById(this.orderId);
             this.updateMap();
             this.updateOrderCoords();
-            if (this.productsInOrder().length == 0) {
-                this.getProductsInOrder();
-            }
 
         }, 5000);
     }
@@ -101,11 +92,27 @@ export class OrderStatusPage implements OnInit, AfterViewInit, OnDestroy {
     }
 
     private updateMap() {
-        const order = this.orderService.order();
-        if (order != null && order.latitude != undefined && order.longitude != undefined) {
-            this.orderLatitude = order.latitude;
-            this.orderLongitude = order.longitude;
-            if (this.areStoreCoordsSet == false) {
+
+    const order = this.orderService.order();
+
+    if (order != null &&
+        order.latitude != undefined &&
+        order.longitude != undefined) {
+
+        this.orderLatitude = order.latitude;
+        this.orderLongitude = order.longitude;
+
+        if (!this.areStoreCoordsSet) {
+
+            if (order.status === 'COMPLETED' ||
+                order.status === 'CANCELLED') {
+
+                this.storeLatitude = order.latitude;
+                this.storeLongitude = order.longitude;
+                this.areStoreCoordsSet = true;
+
+            } else {
+
                 this.storeService.getStoreById(order.storeId).subscribe({
                     next: (store) => {
                         this.storeLatitude = store.latitude;
@@ -113,16 +120,32 @@ export class OrderStatusPage implements OnInit, AfterViewInit, OnDestroy {
                         this.areStoreCoordsSet = true;
                     },
                     error: (e) => console.log(e)
-                })
+                });
             }
         }
-        if (this.areCustomerCoordsSet == false && order != null && order?.customerLatitude != undefined && order.customerLongitude != undefined) {
-            this.customerLatitude = order.customerLatitude;
-            this.customerLongitude = order.customerLongitude;
-            this.areCustomerCoordsSet = true;
-        }
-        this.setMarkers();
     }
+
+    if (this.areCustomerCoordsSet == false &&
+        order != null &&
+        order.customerLatitude != undefined &&
+        order.customerLongitude != undefined) {
+
+        this.customerLatitude = order.customerLatitude;
+        this.customerLongitude = order.customerLongitude;
+        this.areCustomerCoordsSet = true;
+    }
+
+    if (order != null &&
+        (order.status === 'COMPLETED' ||
+            order.status === 'CANCELLED') &&
+        this.refreshId !== null) {
+
+        window.clearInterval(this.refreshId);
+        this.refreshId = null;
+    }
+
+    this.setMarkers();
+}
 
 
     private initMap(latitude: number, longitude: number) {
@@ -406,26 +429,4 @@ export class OrderStatusPage implements OnInit, AfterViewInit, OnDestroy {
         }
     }
 
-    getProductsInOrder() {
-
-        const productsIdsFromOrder = this.orderService.order()?.products;
-        const productList: Product[] = [];
-        if (productsIdsFromOrder != undefined) {
-            for (let index = 0; index < productsIdsFromOrder.length; index++) {
-                const productId = productsIdsFromOrder[index];
-
-                this.productService.getProduct(productId).subscribe({
-                    next: (p) => {
-                        productList.push(p);
-                    },
-                    error: (err) => {
-                        console.log(err);
-                    }
-                });
-
-            }
-            this.productsInOrder.set(productList);
-        }
-
-    }
 }

@@ -1,7 +1,7 @@
 import { OrderStatus, PaymentType } from './OrderEnums';
 
 export interface OrderItemResponse {
-  productId: number;
+  productId: number | null;
   productName: string;
   quantity: number;
   unitPrice: number;
@@ -28,4 +28,5 @@ export interface OrderResponse {
   riderName: string | null;
   storeAddress: string;
   reviewed?: boolean;
+  lastUpdate?: string | null;
 }
