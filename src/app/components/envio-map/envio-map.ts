@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, inject, OnDestroy } from '@angular/core';
 import { Icon, LeafletMap, Marker, TileLayer } from 'leaflet';
-import { DeliveryAddressService } from '../../services/delivery-address-service';
+import { DeliveryAddress, DeliveryAddressService } from '../../services/delivery-address-service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 @Component({
@@ -74,7 +74,12 @@ export class EnvioMap implements AfterViewInit, OnDestroy{
 
   guardar(){
 
-    const addressOriginal = this.deliveryAddressService.address() || "";
+    const addressOriginal = String(this.deliveryAddressService.address() || "");
+    const latitude = this.deliveryAddressService.latitude();
+    const longitude = this.deliveryAddressService.longitude();
+    if (latitude == null || longitude == null) {
+      return;
+    }
     const addressAditional = this.formulario.controls['addtionalAddress'].value;
     const posicionComa = addressOriginal?.indexOf(",");
     let addressFinal;
@@ -86,9 +91,24 @@ export class EnvioMap implements AfterViewInit, OnDestroy{
     }else{
       addressFinal = addressOriginal;
     }
-    
-    console.log(addressFinal);
-    console.log('Lat: ' + this.deliveryAddressService.latitude() + ', Lgn: ' + this.deliveryAddressService.longitude());
+    let isDefault = false;
+    if (this.deliveryAddressService.deliveryAddresses()?.length == 0){
+      isDefault = true;
+    }
+    const deliveryAddress: DeliveryAddress = {
+      address: addressFinal,
+      latitude,
+      longitude,
+      isDefault: isDefault
+    }
+    this.deliveryAddressService.createDeliveryAddress(deliveryAddress);
+    this.deliveryAddressService.setCurrentDeliveryAddress(deliveryAddress);
+    //console.log(addressFinal);
+    //console.log('Lat: ' + this.deliveryAddressService.latitude() + ', Lgn: ' + this.deliveryAddressService.longitude());
+    this.deliveryAddressService.address.set(null);
+    this.deliveryAddressService.latitude.set(null);
+    this.deliveryAddressService.longitude.set(null);
+  
   }
 
   cancelar(){

@@ -8,6 +8,7 @@ import { Product } from '../../../models/Product';
 import { ProductService } from '../../../services/product-service';
 import { CurrencyPipe } from '@angular/common';
 import { Ubicacion } from '../../../services/store-service';
+import { DeliveryAddressService } from '../../../services/delivery-address-service';
 
 type ProductSortBy = 'id' | 'name' | 'price';
 
@@ -19,6 +20,7 @@ type ProductSortBy = 'id' | 'name' | 'price';
 })
 export class ConsumerProductList implements OnInit {
   private productService = inject(ProductService);
+  private deliveryAddressService = inject(DeliveryAddressService);
 
   products = signal<Product[]>([]);
 
@@ -38,6 +40,21 @@ export class ConsumerProductList implements OnInit {
   private timer?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
+
+    const deliveryAddress = this.deliveryAddressService.getCurrentDeliveryAddress();
+    if (deliveryAddress != null){
+       this.ubicacion = {
+          latitude: deliveryAddress.latitude,
+          longitude: deliveryAddress.longitude,
+          distance: 10000
+        };
+        this.cargarProductos();
+    } else{
+       alert('Para poder visualizar productos debes tener al menos una direccion de envio.');
+  
+    }
+
+    /*
 
     if (navigator.geolocation) {
 
@@ -61,7 +78,7 @@ export class ConsumerProductList implements OnInit {
       alert('Geolocalizacion no soportada por el navegador\nPara poder visualizar productos activa la geolocalizacion en tu navegador o dispostivo');
     }
 
-
+    */
 
   }
 
