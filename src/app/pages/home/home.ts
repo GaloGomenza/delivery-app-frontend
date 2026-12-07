@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { StoreService } from '../../services/store-service';
 import { PageQuery, StoreSortBy } from '../../models/Pagination';
 import { Store } from '../../models/Store';
+import { DeliveryAddressService } from '../../services/delivery-address-service';
 
 
 @Component({
@@ -14,6 +15,7 @@ import { Store } from '../../models/Store';
 })
 export class Home implements OnInit {
   authService = inject(AuthService);
+  deliveryAddressService = inject(DeliveryAddressService);
   private storeService = inject(StoreService);
   private router = inject(Router);
 

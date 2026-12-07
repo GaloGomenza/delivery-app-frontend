@@ -161,7 +161,9 @@ export class AuthService {
         this.removeUserFromStorage();
         this.tokenService.removeToken();
         this.isUserLogged.set(false);
+        sessionStorage.clear();
         this.router.navigateByUrl('');
+        
     }
 
     public getLoggedUser() {
