@@ -20,6 +20,7 @@ export class AdminUserList implements OnInit {
     size = signal(10);
     sortBy = signal('id');
     direction = signal<'asc' | 'desc'>('asc');
+    eliminandoId = signal<number | null>(null);
 
     totalPages = signal(0);
     totalElements = signal(0);
@@ -109,5 +110,34 @@ export class AdminUserList implements OnInit {
     irAPagina(p: number): void {
         this.page.set(p);
         this.cargar();
+    }
+
+    eliminarUsuario(user: User): void {
+
+        const confirmado = confirm(
+            `¿Estás seguro de que querés eliminar la cuenta de ${user.name} ${user.lastName}?`
+        );
+
+        if (!confirmado) return;
+
+        this.eliminandoId.set(user.id);
+        this.error.set(null);
+
+        this.userService.deleteUser(user.id).subscribe({
+
+            next: () => {
+                this.eliminandoId.set(null);
+                this.cargar();
+            },
+
+            error: (err) => {
+                this.eliminandoId.set(null);
+
+                this.error.set(
+                    err?.error?.message ||
+                    'No se pudo eliminar el usuario.'
+                );
+            }
+        });
     }
 }

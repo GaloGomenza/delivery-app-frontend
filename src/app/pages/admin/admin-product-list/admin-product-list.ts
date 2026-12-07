@@ -21,6 +21,7 @@ export class AdminProductList implements OnInit {
     size = signal(10);
     sortBy = signal<ProductSortBy>('id');
     direction = signal<'asc' | 'desc'>('asc');
+    eliminandoId = signal<number | null>(null);
 
     totalPages = signal(0);
     totalElements = signal(0);
@@ -116,5 +117,34 @@ export class AdminProductList implements OnInit {
     irAPagina(p: number): void {
         this.page.set(p);
         this.cargar();
+    }
+
+    eliminarProducto(product: Product): void {
+
+        const confirmado = confirm(
+            `¿Estás seguro de que querés eliminar el producto "${product.name}"?`
+        );
+
+        if (!confirmado) return;
+
+        this.eliminandoId.set(product.id);
+        this.error.set(null);
+
+        this.productService.deleteProduct(product.id).subscribe({
+
+            next: () => {
+                this.eliminandoId.set(null);
+                this.cargar();
+            },
+
+            error: (err) => {
+                this.eliminandoId.set(null);
+
+                this.error.set(
+                    err?.error?.message ||
+                    'No se pudo eliminar el producto.'
+                );
+            }
+        });
     }
 }

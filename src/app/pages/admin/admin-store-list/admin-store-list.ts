@@ -20,6 +20,7 @@ export class AdminStoreList implements OnInit {
     size = signal(10);
     sortBy = signal<StoreSortBy>('id');
     direction = signal<'asc' | 'desc'>('asc');
+    eliminandoId = signal<number | null>(null);
 
     totalPages = signal(0);
     totalElements = signal(0);
@@ -105,4 +106,33 @@ export class AdminStoreList implements OnInit {
         this.page.set(p);
         this.cargar();
     }
+
+    eliminarComercio(store: Store): void {
+
+    const confirmado = confirm(
+        `¿Estás seguro de que querés eliminar el comercio "${store.name}"?`
+    );
+
+    if (!confirmado) return;
+
+    this.eliminandoId.set(store.id);
+    this.error.set(null);
+
+    this.storeService.deleteStore(store.id).subscribe({
+
+        next: () => {
+            this.eliminandoId.set(null);
+            this.cargar();
+        },
+
+        error: (err) => {
+            this.eliminandoId.set(null);
+
+            this.error.set(
+                err?.error?.message ||
+                'No se pudo eliminar el comercio.'
+            );
+        }
+    });
+}
 }

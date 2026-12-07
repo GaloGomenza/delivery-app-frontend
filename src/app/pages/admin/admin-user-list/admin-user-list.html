@@ -51,60 +51,60 @@
     </div>
 
     @if (error()) {
-        <p>{{ error() }}</p>
+    <p>{{ error() }}</p>
     }
 
     @if (loading()) {
-        <p>Cargando usuarios...</p>
+    <p>Cargando usuarios...</p>
     } @else if (users().length === 0) {
-        <p>No se encontraron usuarios.</p>
+    <p>No se encontraron usuarios.</p>
     } @else {
 
-        <table>
-            <thead>
-                <tr>
-                    <th><button (click)="ordenar('id')">ID{{ flecha('id') }}</button></th>
-                    <th><button (click)="ordenar('name')">Nombre{{ flecha('name') }}</button></th>
-                    <th><button (click)="ordenar('lastName')">Apellido{{ flecha('lastName') }}</button></th>
-                    <th><button (click)="ordenar('email')">Email{{ flecha('email') }}</button></th>
-                    <th><button (click)="ordenar('role')">Rol{{ flecha('role') }}</button></th>
-                    <th>Correo verificado</th>
-                </tr>
-            </thead>
+    <table>
+        <thead>
+            <tr>
+                <th><button (click)="ordenar('id')">ID{{ flecha('id') }}</button></th>
+                <th><button (click)="ordenar('name')">Nombre{{ flecha('name') }}</button></th>
+                <th><button (click)="ordenar('lastName')">Apellido{{ flecha('lastName') }}</button></th>
+                <th><button (click)="ordenar('email')">Email{{ flecha('email') }}</button></th>
+                <th><button (click)="ordenar('role')">Rol{{ flecha('role') }}</button></th>
+                <th>Correo verificado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
 
-            <tbody>
-                @for (user of users(); track user.id) {
-                    <tr>
-                        <td>{{ user.id }}</td>
-                        <td>{{ user.name }}</td>
-                        <td>{{ user.lastName }}</td>
-                        <td>{{ user.email }}</td>
-                        <td>{{ user.role }}</td>
-                        <td>{{ user.emailVerified ? 'Sí' : 'No' }}</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <tbody>
+            @for (user of users(); track user.id) {
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.name }}</td>
+                <td>{{ user.lastName }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.role }}</td>
+                <td>{{ user.emailVerified ? 'Sí' : 'No' }}</td>
+                <td>
+                    <button type="button" (click)="eliminarUsuario(user)" [disabled]="eliminandoId() === user.id">
+                        {{ eliminandoId() === user.id ? 'Eliminando...' : 'Eliminar' }}
+                    </button>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
 
-        <div>
-            <button
-                type="button"
-                (click)="irAPagina(page() - 1)"
-                [disabled]="page() === 0">
-                Anterior
-            </button>
+    <div>
+        <button type="button" (click)="irAPagina(page() - 1)" [disabled]="page() === 0">
+            Anterior
+        </button>
 
-            <span>
-                Página {{ page() + 1 }} de {{ totalPages() }}
-                · {{ totalElements() }} usuarios
-            </span>
+        <span>
+            Página {{ page() + 1 }} de {{ totalPages() }}
+            · {{ totalElements() }} usuarios
+        </span>
 
-            <button
-                type="button"
-                (click)="irAPagina(page() + 1)"
-                [disabled]="page() + 1 >= totalPages()">
-                Siguiente
-            </button>
-        </div>
+        <button type="button" (click)="irAPagina(page() + 1)" [disabled]="page() + 1 >= totalPages()">
+            Siguiente
+        </button>
+    </div>
     }
 </section>

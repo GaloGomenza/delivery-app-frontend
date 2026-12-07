@@ -60,66 +60,67 @@
     </div>
 
     @if (error()) {
-        <p>{{ error() }}</p>
+    <p>{{ error() }}</p>
     }
 
     @if (loading()) {
-        <p>Cargando productos...</p>
+    <p>Cargando productos...</p>
     } @else if (products().length === 0) {
-        <p>No se encontraron productos.</p>
+    <p>No se encontraron productos.</p>
     } @else {
 
-        <table>
-            <thead>
-                <tr>
-                    <th><button (click)="ordenar('id')">ID{{ flecha('id') }}</button></th>
-                    <th><button (click)="ordenar('name')">Nombre{{ flecha('name') }}</button></th>
-                    <th>Descripción</th>
-                    <th><button (click)="ordenar('price')">Precio{{ flecha('price') }}</button></th>
-                    <th>Stock</th>
-                    <th><button (click)="ordenar('status')">Estado{{ flecha('status') }}</button></th>
-                    <th>Comercio</th>
-                    <th>ID comercio</th>
-                </tr>
-            </thead>
+    <table>
+        <thead>
+            <tr>
+                <th><button (click)="ordenar('id')">ID{{ flecha('id') }}</button></th>
+                <th><button (click)="ordenar('name')">Nombre{{ flecha('name') }}</button></th>
+                <th>Descripción</th>
+                <th><button (click)="ordenar('price')">Precio{{ flecha('price') }}</button></th>
+                <th>Stock</th>
+                <th><button (click)="ordenar('status')">Estado{{ flecha('status') }}</button></th>
+                <th>Comercio</th>
+                <th>ID comercio</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
 
-            <tbody>
-                @for (product of products(); track product.id) {
-                    <tr>
-                        <td>{{ product.id }}</td>
-                        <td>{{ product.name }}</td>
-                        <td>{{ product.description }}</td>
-                        <td>{{ product.price | currency:'ARS':'symbol-narrow':'1.2-2' }}</td>
-                        <td>{{ product.stock }}</td>
-                        <td>
-                            {{ product.status === 'AVAILABLE' ? 'Disponible' : 'No disponible' }}
-                        </td>
-                        <td>{{ product.storeName }}</td>
-                        <td>{{ product.storeId }}</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <tbody>
+            @for (product of products(); track product.id) {
+            <tr>
+                <td>{{ product.id }}</td>
+                <td>{{ product.name }}</td>
+                <td>{{ product.description }}</td>
+                <td>{{ product.price | currency:'ARS':'symbol-narrow':'1.2-2' }}</td>
+                <td>{{ product.stock }}</td>
+                <td>
+                    {{ product.status === 'AVAILABLE' ? 'Disponible' : 'No disponible' }}
+                </td>
+                <td>{{ product.storeName }}</td>
+                <td>{{ product.storeId }}</td>
+                <td>
+                    <button type="button" (click)="eliminarProducto(product)"
+                        [disabled]="eliminandoId() === product.id">
+                        {{ eliminandoId() === product.id ? 'Eliminando...' : 'Eliminar' }}
+                    </button>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
 
-        <div>
-            <button
-                type="button"
-                (click)="irAPagina(page() - 1)"
-                [disabled]="page() === 0">
-                Anterior
-            </button>
+    <div>
+        <button type="button" (click)="irAPagina(page() - 1)" [disabled]="page() === 0">
+            Anterior
+        </button>
 
-            <span>
-                Página {{ page() + 1 }} de {{ totalPages() }}
-                · {{ totalElements() }} productos
-            </span>
+        <span>
+            Página {{ page() + 1 }} de {{ totalPages() }}
+            · {{ totalElements() }} productos
+        </span>
 
-            <button
-                type="button"
-                (click)="irAPagina(page() + 1)"
-                [disabled]="page() + 1 >= totalPages()">
-                Siguiente
-            </button>
-        </div>
+        <button type="button" (click)="irAPagina(page() + 1)" [disabled]="page() + 1 >= totalPages()">
+            Siguiente
+        </button>
+    </div>
     }
 </section>
