@@ -1,7 +1,7 @@
 
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { PageQuery } from '../../../models/Pagination';
 import { Product } from '../../../models/Product';
@@ -21,6 +21,7 @@ type ProductSortBy = 'id' | 'name' | 'price';
 export class ConsumerProductList implements OnInit {
   private productService = inject(ProductService);
   private deliveryAddressService = inject(DeliveryAddressService);
+  private router = inject(Router);
 
   products = signal<Product[]>([]);
 
@@ -51,6 +52,7 @@ export class ConsumerProductList implements OnInit {
         this.cargarProductos();
     } else{
        alert('Para poder visualizar productos debes tener al menos una direccion de envio.');
+       this.router.navigateByUrl('home');
   
     }
 

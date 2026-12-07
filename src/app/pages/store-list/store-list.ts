@@ -1,11 +1,12 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/service/auth-service';
 import { PageQuery, StoreSortBy } from '../../models/Pagination';
 import { Store } from '../../models/Store';
 import { Ubicacion_provisoria } from '../../models/Ubicacion_Provisoria';
 import { StoreService } from '../../services/store-service';
+import { DeliveryAddressService } from '../../services/delivery-address-service';
 
 @Component({
   selector: 'app-store-list',
@@ -16,6 +17,8 @@ import { StoreService } from '../../services/store-service';
 export class StoreList implements OnInit {
   private service = inject(StoreService);
   private authService = inject(AuthService);
+  private deliveryAddressService = inject(DeliveryAddressService);
+  private router = inject(Router);
 
   stores = signal<Store[]>([]);
   esComerciante = computed(() => this.authService.loggedUser()?.role === 'ROLE_MERCHANT');
@@ -33,6 +36,20 @@ export class StoreList implements OnInit {
   private timer?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
+
+    if(this.authService.loggedUser()?.role == 'ROLE_CONSUMER'){
+    const deliveryAddress = this.deliveryAddressService.getCurrentDeliveryAddress();
+      if (deliveryAddress != null){
+        /*this.customerLatitude = deliveryAddress.latitude;
+        this.customerLongitude = deliveryAddress.longitude;
+        this.customerAddress = deliveryAddress.address;
+        */
+    } else{
+      alert('Para poder continuar con la compra debes tener al menos una direccion de envio.');
+      this.router.navigateByUrl('home');
+    }
+    }
+
     this.cargar();
   }
 
