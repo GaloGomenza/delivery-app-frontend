@@ -483,38 +483,6 @@ td button:hover {
   gap: 0.9rem;
 }
 
-/* 3. Encabezado con ID del registro */
-.grupo-id {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
-  padding-bottom: 1rem;
-  border-bottom: var(--borde-fino);
-}
-
-.grupo-id b {
-  font-size: 1.45rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--rosa-principal);
-  -webkit-text-stroke: 0.9px var(--tinta-oscura);
-  text-shadow: 2px 2px 0px var(--tinta-oscura);
-}
-
-.grupo-id span {
-  padding: 0.25rem 0.85rem;
-  font-size: 1rem;
-  font-weight: 800;
-  color: #FFFFFF;
-  background-color: var(--azul-denim);
-  border: var(--borde-fino);
-  border-radius: var(--radio-pill);
-}
-
 /* 4. Tarjetas individuales para cada atributo (.grupo-dato) */
 .grupo-dato {
   display: flex;

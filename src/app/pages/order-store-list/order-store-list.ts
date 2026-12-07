@@ -25,8 +25,8 @@ export class OrderStoreList implements OnInit {
 
   page = signal(0);
   size = signal(10);
-  sortBy = signal<OrderSortBy>('id');
-  direction = signal<'asc' | 'desc'>('asc');
+  sortBy = signal<OrderSortBy>('status');
+direction = signal<'asc' | 'desc'>('desc');
   search = signal('');
   totalPages = signal(0);
   totalElements = signal(0);

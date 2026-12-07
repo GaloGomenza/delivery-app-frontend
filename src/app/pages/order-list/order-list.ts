@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, computed, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms'; 
 import { RouterLink } from '@angular/router';
 import { OrderResponse } from '../../models/OrderResponse';
@@ -12,11 +12,9 @@ import { ReviewService } from '../../services/review-service';
   styleUrl: './order-list.css',
 })
 export class OrderList implements OnInit {
-  // 3. Inyectar los servicios (orderService queda público porque lo usás en el HTML)
   orderService = inject(OrderService);
   private reviewService = inject(ReviewService);
 
-  // 4. Señales para manejar el modal de reseña y las estrellas
   pedidoAResenar = signal<OrderResponse | null>(null);
   rating = signal(5);
   hoverRating = signal(0);
@@ -24,12 +22,14 @@ export class OrderList implements OnInit {
   enviandoResena = signal(false);
   errorResena = signal<string | null>(null);
   mensajeResena = signal<string | null>(null);
+  sortedOrders = computed(() =>
+    [...this.orderService.orders()].sort((a, b) => (b.id ?? 0) - (a.id ?? 0))
+  );
 
   ngOnInit(): void {
     this.orderService.getMyOrders();
   }
 
-  // 5. Métodos para abrir, cerrar y enviar la reseña
   abrirModalResena(order: OrderResponse): void {
   this.pedidoAResenar.set(order);
   this.rating.set(5);
@@ -59,7 +59,7 @@ export class OrderList implements OnInit {
         next: () => {
           this.enviandoResena.set(false);
           this.cerrarModalResena();
-          this.mensajeResena.set(`¡Gracias! Tu reseña para el pedido #${pedido.id} fue publicada.`);
+          this.mensajeResena.set(`¡Gracias! Tu reseña para ${pedido.storeName || 'el comercio'} fue publicada.`);
 
           // Marca el pedido como reseñado en pantalla para ocultar el botón
           this.orderService.orders.update((lista) =>
