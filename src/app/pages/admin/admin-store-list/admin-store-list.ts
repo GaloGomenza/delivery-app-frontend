@@ -129,6 +129,7 @@ export class AdminStoreList implements OnInit {
             this.eliminandoId.set(null);
 
             this.error.set(
+                err?.error?.detail ||
                 err?.error?.message ||
                 'No se pudo eliminar el comercio.'
             );

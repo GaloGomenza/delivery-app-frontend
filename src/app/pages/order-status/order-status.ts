@@ -1,5 +1,5 @@
 import { UpdateOrderLocationRequest } from './../../models/UpdateOrderLocationRequest';
-import { AfterViewInit, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { AfterViewInit, Component, inject, OnDestroy, OnInit} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { OrderService } from '../../services/order-service';
 import { UpdateOrderStatusRequest } from '../../models/UpdateOrderStatusRequest';
