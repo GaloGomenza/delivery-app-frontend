@@ -5,6 +5,15 @@ import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { PageQuery, PaginationResult } from '../models/Pagination';
 
+export interface UserFilter {
+    id?: number | null;
+    name?: string;
+    lastName?: string;
+    email?: string;
+    role?: string;
+    emailVerified?: boolean | null;
+}
+
 @Service()
 export class UserService {
     private http = inject(HttpClient);
@@ -76,13 +85,10 @@ export class UserService {
             { params }
         );
     }
+
+    deleteUser(id: number): Observable<void> {
+        return this.http.delete<void>(`api/v1/users/${id}`);
+    }
 }
 
-export interface UserFilter {
-    id?: number | null;
-    name?: string;
-    lastName?: string;
-    email?: string;
-    role?: string;
-    emailVerified?: boolean | null;
-}
+
