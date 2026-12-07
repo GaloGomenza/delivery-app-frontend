@@ -59,7 +59,7 @@ export class OrderList implements OnInit {
         next: () => {
           this.enviandoResena.set(false);
           this.cerrarModalResena();
-          this.mensajeResena.set(`¡Gracias! Tu reseña para el pedido #${pedido.id} fue publicada.`);
+          this.mensajeResena.set(`¡Gracias! Tu reseña para ${pedido.storeName || 'el comercio'} fue publicada.`);
 
           // Marca el pedido como reseñado en pantalla para ocultar el botón
           this.orderService.orders.update((lista) =>

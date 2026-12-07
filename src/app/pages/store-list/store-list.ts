@@ -22,7 +22,7 @@ export class StoreList implements OnInit {
 
   page = signal(0);
   size = signal(10);
-  sortBy = signal<StoreSortBy>('id');
+  sortBy = signal<StoreSortBy>('name');
   direction = signal<'asc' | 'desc'>('asc');
   search = signal('');
   totalPages = signal(0);

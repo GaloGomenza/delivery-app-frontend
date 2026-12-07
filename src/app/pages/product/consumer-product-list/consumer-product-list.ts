@@ -47,7 +47,7 @@ export class ConsumerProductList implements OnInit {
         this.ubicacion = {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
-          distance: 10000
+          distance: 30000
         };
 
         this.cargarProductos();

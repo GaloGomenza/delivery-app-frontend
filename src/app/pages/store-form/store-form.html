@@ -1,6 +1,6 @@
 <div class="contenedor">
     <div class="encabezado">
-        <h2>{{id ? `Editar comercio ${id}` : "Crear nuevo comercio"}}</h2>
+        <h2>{{id ? "Editar comercio" : "Crear nuevo comercio"}}</h2>
     </div>
 
     <form [formGroup]="formStore" (ngSubmit)="onSubmit()" class="formulario">

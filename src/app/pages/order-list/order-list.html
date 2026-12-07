@@ -18,8 +18,8 @@
       @for (order of orderService.orders(); track order.id ?? $index) {
         <article class="tarjeta-pedido">
           <div class="pedido-header">
-            <span class="badge-pedido">Pedido #{{ order?.id }}</span>
-
+            <b>Comercio</b> <span>{{ order.storeName }}</span>
+            
             <div class="acciones-pedido">
               @if (order.status === 'COMPLETED' && !order.reviewed) {
                 <button
@@ -42,7 +42,7 @@
           <div class="datos-pedido">
             <div class="grupo-dato">
               <b>Comercio</b>
-              <span>{{ order.storeName || ('ID #' + order.storeId) }}</span>
+              <span>{{ order.storeName || 'Comercio' }}</span>
             </div>
 
             <div class="grupo-dato">
@@ -61,9 +61,8 @@
   @if (pedidoAResenar(); as pedido) {
     <div class="modal-backdrop" (click)="cerrarModalResena()">
       <div class="modal-resena" (click)="$event.stopPropagation()">
-        <h3>Reseñar {{ pedido.storeName || ('comercio #' + pedido.storeId) }}</h3>
-        <p class="subtitulo-modal">Pedido #{{ pedido.id }}</p>
-
+        <h3>Reseñar {{ pedido.storeName || 'comercio' }}</h3>
+        
         <div class="selector-estrellas">
           <label>Tu calificación:</label>
           <div class="estrellas-input">
