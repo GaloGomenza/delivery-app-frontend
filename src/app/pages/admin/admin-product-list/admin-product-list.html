@@ -1,0 +1,126 @@
+<section>
+    <h2>Administrar productos</h2>
+
+    <a routerLink="/home">Volver al inicio</a>
+
+    <h3>Filtros</h3>
+
+    <div>
+        <label>
+            ID:
+            <input type="number" [(ngModel)]="filtro.id">
+        </label>
+
+        <label>
+            Nombre:
+            <input type="text" [(ngModel)]="filtro.name">
+        </label>
+
+        <label>
+            Descripción:
+            <input type="text" [(ngModel)]="filtro.description">
+        </label>
+
+        <label>
+            ID del comercio:
+            <input type="number" [(ngModel)]="filtro.storeId">
+        </label>
+
+        <label>
+            Estado:
+            <select [(ngModel)]="filtro.status">
+                <option value="">Todos</option>
+                <option value="AVAILABLE">Disponible</option>
+                <option value="UNAVAILABLE">No disponible</option>
+            </select>
+        </label>
+
+        <label>
+            Precio mínimo:
+            <input type="number" min="0" [(ngModel)]="filtro.priceMin">
+        </label>
+
+        <label>
+            Precio máximo:
+            <input type="number" min="0" [(ngModel)]="filtro.priceMax">
+        </label>
+
+        <label>
+            Stock mínimo:
+            <input type="number" min="0" [(ngModel)]="filtro.stockMin">
+        </label>
+
+        <label>
+            Stock máximo:
+            <input type="number" min="0" [(ngModel)]="filtro.stockMax">
+        </label>
+
+        <button type="button" (click)="aplicarFiltros()">Buscar</button>
+        <button type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
+    </div>
+
+    @if (error()) {
+    <p>{{ error() }}</p>
+    }
+
+    @if (loading()) {
+    <p>Cargando productos...</p>
+    } @else if (products().length === 0) {
+    <p>No se encontraron productos.</p>
+    } @else {
+
+    <table>
+        <thead>
+            <tr>
+                <th><button (click)="ordenar('id')">ID{{ flecha('id') }}</button></th>
+                <th><button (click)="ordenar('name')">Nombre{{ flecha('name') }}</button></th>
+                <th>Descripción</th>
+                <th><button (click)="ordenar('price')">Precio{{ flecha('price') }}</button></th>
+                <th>Stock</th>
+                <th><button (click)="ordenar('status')">Estado{{ flecha('status') }}</button></th>
+                <th>Comercio</th>
+                <th>ID comercio</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @for (product of products(); track product.id) {
+            <tr>
+                <td>{{ product.id }}</td>
+                <td>{{ product.name }}</td>
+                <td>{{ product.description }}</td>
+                <td>{{ product.price | currency:'ARS':'symbol-narrow':'1.2-2' }}</td>
+                <td>{{ product.stock }}</td>
+                <td>
+                    {{ product.status === 'AVAILABLE' ? 'Disponible' : 'No disponible' }}
+                </td>
+                <td>{{ product.storeName }}</td>
+                <td>{{ product.storeId }}</td>
+                <td>
+                    <button type="button" (click)="eliminarProducto(product)"
+                        [disabled]="eliminandoId() === product.id">
+                        {{ eliminandoId() === product.id ? 'Eliminando...' : 'Eliminar' }}
+                    </button>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+
+    <div>
+        <button type="button" (click)="irAPagina(page() - 1)" [disabled]="page() === 0">
+            Anterior
+        </button>
+
+        <span>
+            Página {{ page() + 1 }} de {{ totalPages() }}
+            · {{ totalElements() }} productos
+        </span>
+
+        <button type="button" (click)="irAPagina(page() + 1)" [disabled]="page() + 1 >= totalPages()">
+            Siguiente
+        </button>
+    </div>
+    }
+</section>

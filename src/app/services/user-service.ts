@@ -1,6 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { User, UserUpdateRequest } from '../models/User';
+import { HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { PageQuery, PaginationResult } from '../models/Pagination';
+
+export interface UserFilter {
+    id?: number | null;
+    name?: string;
+    lastName?: string;
+    email?: string;
+    role?: string;
+    emailVerified?: boolean | null;
+}
 
 @Service()
 export class UserService {
@@ -9,7 +21,7 @@ export class UserService {
 
     public user = signal<User | null>(null);
 
-    getMyProfile(){
+    getMyProfile() {
         this.http.get<User>(this.apiMyProfileUrl).subscribe({
             next: (data) => {
                 this.user.set(data);
@@ -21,7 +33,7 @@ export class UserService {
         })
     }
 
-    updateMyProfile(data: UserUpdateRequest, onSaved: () => void, onError: (mensaje: string) => void){
+    updateMyProfile(data: UserUpdateRequest, onSaved: () => void, onError: (mensaje: string) => void) {
         this.http.patch<User>(this.apiMyProfileUrl, data).subscribe({
             next: (user) => {
                 this.user.set(user);
@@ -46,4 +58,37 @@ export class UserService {
                 return 'No se pudo guardar el perfil.';
         }
     }
+
+    getUsers(
+        query: PageQuery,
+        filter: UserFilter
+    ): Observable<PaginationResult<User>> {
+
+        let params = new HttpParams()
+            .set('page', query.page)
+            .set('size', query.size)
+            .set('sortBy', query.sortBy)
+            .set('direction', query.direction);
+
+        if (filter.id != null) params = params.set('id', filter.id);
+        if (filter.name?.trim()) params = params.set('name', filter.name.trim());
+        if (filter.lastName?.trim()) params = params.set('lastName', filter.lastName.trim());
+        if (filter.email?.trim()) params = params.set('email', filter.email.trim());
+        if (filter.role) params = params.set('role', filter.role);
+
+        if (filter.emailVerified != null) {
+            params = params.set('emailVerified', filter.emailVerified);
+        }
+
+        return this.http.get<PaginationResult<User>>(
+            'api/v1/users',
+            { params }
+        );
+    }
+
+    deleteUser(id: number): Observable<void> {
+        return this.http.delete<void>(`api/v1/users/${id}`);
+    }
 }
+
+

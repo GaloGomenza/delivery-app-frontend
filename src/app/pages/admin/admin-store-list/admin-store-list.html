@@ -1,0 +1,90 @@
+<section>
+    <h2>Administrar comercios</h2>
+
+    <a routerLink="/home">Volver al inicio</a>
+
+    <h3>Filtros</h3>
+
+    <div>
+        <label>
+            ID:
+            <input type="number" [(ngModel)]="filtro.id">
+        </label>
+
+        <label>
+            Nombre:
+            <input type="text" [(ngModel)]="filtro.name">
+        </label>
+
+        <label>
+            Dirección:
+            <input type="text" [(ngModel)]="filtro.address">
+        </label>
+
+        <label>
+            ID del propietario:
+            <input type="number" [(ngModel)]="filtro.ownerId">
+        </label>
+
+        <button type="button" (click)="aplicarFiltros()">Buscar</button>
+        <button type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
+    </div>
+
+    @if (error()) {
+    <p>{{ error() }}</p>
+    }
+
+    @if (loading()) {
+    <p>Cargando comercios...</p>
+    } @else if (stores().length === 0) {
+    <p>No se encontraron comercios.</p>
+    } @else {
+
+    <table>
+        <thead>
+            <tr>
+                <th><button (click)="ordenar('id')">ID{{ flecha('id') }}</button></th>
+                <th><button (click)="ordenar('name')">Nombre{{ flecha('name') }}</button></th>
+                <th><button (click)="ordenar('address')">Dirección{{ flecha('address') }}</button></th>
+                <th>ID propietario</th>
+                <th>Latitud</th>
+                <th>Longitud</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @for (store of stores(); track store.id) {
+            <tr>
+                <td>{{ store.id }}</td>
+                <td>{{ store.name }}</td>
+                <td>{{ store.address }}</td>
+                <td>{{ store.ownerId }}</td>
+                <td>{{ store.latitude }}</td>
+                <td>{{ store.longitude }}</td>
+                <td>
+                    <button type="button" (click)="eliminarComercio(store)" [disabled]="eliminandoId() === store.id">
+                        {{ eliminandoId() === store.id ? 'Eliminando...' : 'Eliminar' }}
+                    </button>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+
+    <div>
+        <button type="button" (click)="irAPagina(page() - 1)" [disabled]="page() === 0">
+            Anterior
+        </button>
+
+        <span>
+            Página {{ page() + 1 }} de {{ totalPages() }}
+            · {{ totalElements() }} comercios
+        </span>
+
+        <button type="button" (click)="irAPagina(page() + 1)" [disabled]="page() + 1 >= totalPages()">
+            Siguiente
+        </button>
+    </div>
+    }
+</section>

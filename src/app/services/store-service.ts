@@ -12,7 +12,9 @@ export interface Ubicacion {
 }
 
 export interface StoreFilter {
+  id?: number | null;
   name?: string;
+  address?: string;
   ownerId?: number | null;
   location?: Ubicacion;
 }
@@ -39,6 +41,8 @@ export class StoreService {
         .set('longitude', filter.location.longitude)
         .set('distance', filter.location.distance);
     }
+    if (filter.id != null) params = params.set('id', filter.id);
+    if (filter.address?.trim()) params = params.set('address', filter.address.trim());
 
     return this.http.get<PaginationResult<Store>>(this.apiUrl, { params });
   }
