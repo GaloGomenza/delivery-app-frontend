@@ -16,7 +16,6 @@
   --radio-pill: 999px;
 }
 
-/* Corregido: * en lugar de - */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -99,14 +98,14 @@ body {
   box-shadow: 2px 2px 0px var(--tinta-oscura);
 }
 
-.encabezado a:last-of-type,
-.header a:last-of-type {
+.encabezado a:last-of-type:not(:first-of-type),
+.header a:last-of-type:not(:first-of-type) {
   background-color: var(--azul-denim);
   color: #FFFFFF;
 }
 
-.encabezado a:last-of-type:hover,
-.header a:last-of-type:hover {
+.encabezado a:last-of-type:not(:first-of-type):hover,
+.header a:last-of-type:not(:first-of-type):hover {
   background-color: var(--azul-denim-hover);
   transform: translate(-1px, -1px);
   box-shadow: 3px 3px 0px var(--tinta-oscura);
@@ -243,6 +242,7 @@ body {
 .filters {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: 1rem;
   margin-bottom: 1.5rem;
   padding: 1rem;
@@ -256,7 +256,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  flex: 1 1 220px;
+  flex: 1 1 200px;
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--tinta-oscura);
@@ -284,6 +284,52 @@ body {
   outline: none;
   border-color: var(--azul-denim);
   box-shadow: 3px 3px 0px var(--teal-acento);
+}
+
+/* Botones de acción dentro de los filtros (Buscar / Limpiar filtros) */
+.filtros-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+.filtros button,
+.filters button {
+  padding: 0.62rem 1.2rem;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border: var(--borde-fino);
+  border-radius: var(--radio-pill);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.filtros button:first-of-type,
+.filters button:first-of-type {
+  background-color: var(--azul-denim);
+  color: #FFFFFF;
+}
+
+.filtros button:first-of-type:hover,
+.filters button:first-of-type:hover {
+  background-color: var(--azul-denim-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px var(--tinta-oscura);
+}
+
+.filtros button:last-of-type:not(:first-of-type),
+.filters button:last-of-type:not(:first-of-type) {
+  background-color: #FFFFFF;
+  color: var(--tinta-oscura);
+}
+
+.filtros button:last-of-type:not(:first-of-type):hover,
+.filters button:last-of-type:not(:first-of-type):hover {
+  background-color: #F4DFCE;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px var(--tinta-oscura);
 }
 
 /* Mensajes de estado vacío o "Cargando..." */
@@ -393,11 +439,16 @@ td button {
   color: var(--terracota-error);
 }
 
-td button:hover {
+td button:hover:not(:disabled) {
   background-color: var(--terracota-error);
   color: #FFFFFF;
   transform: translate(-1px, -1px);
   box-shadow: 2px 2px 0px var(--tinta-oscura);
+}
+
+td button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .paginacion,

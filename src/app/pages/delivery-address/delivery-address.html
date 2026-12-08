@@ -1,49 +1,59 @@
-<div class='contenedor'>
-    @if (authService.loggedUser() != null) {
+<div class="contenedor">
+  @if (authService.loggedUser()?.role == 'ROLE_CONSUMER') {
+    <div class="encabezado">
+      <h2>Mis direcciones</h2>
+    </div>
 
-    }
-    @if ((authService.loggedUser()?.role == 'ROLE_CONSUMER')){
-
-
-    <h3>Direccion de Envio</h3>
-
-        @for (item of deliveryAddressService.deliveryAddresses(); track item.id) {
-            <div>
-            {{ item.address }} 
-            @if(item.isDefault){
-                Direccion por defecto
-
-            }@else{
-                <button (click)="establecerDireccionPorDefecto(item)">Establecer direccion por defecto</button>
+    <div class="lista-direcciones">
+      @for (item of deliveryAddressService.deliveryAddresses(); track item.id) {
+        <div class="item-direccion" [class.es-defecto]="item.isDefault">
+          <div class="info-direccion">
+            <span class="texto-direccion">{{ item.address }}</span>
+            @if (item.isDefault) {
+              <span class="badge-defecto">Dirección por defecto</span>
             }
-            @if((deliveryAddressService.deliveryAddresses()?.length ?? 0) > 1) {
-                <button (click)="cambiarDireccionEnvio(item)">Enviar a esta dirección</button>
+          </div>
+
+          <div class="acciones-direccion">
+            @if (!item.isDefault) {
+              <button
+                type="button"
+                class="btn-secundario"
+                (click)="establecerDireccionPorDefecto(item)">
+                Establecer por defecto
+              </button>
             }
-            <button (click)="eliminarDireccionEnvio(item)">Eliminar</button>
-            </div>
-        } @empty {
-            No tienes dirección de envio
-        }
- 
 
-    <br>
-    <h4>Agregar nueva dirección</h4>
+            @if ((deliveryAddressService.deliveryAddresses()?.length ?? 0) > 1) {
+              <button
+                type="button"
+                class="btn-enviar"
+                (click)="cambiarDireccionEnvio(item)">
+                Enviar a esta dirección
+              </button>
+            }
 
-    @if (deliveryAddressService.latitude() == null && deliveryAddressService.longitude() == null){
- 
+            <button
+              type="button"
+              class="btn-eliminar"
+              (click)="eliminarDireccionEnvio(item)">
+              Eliminar
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <p class="sin-direcciones">No tenés direcciones de envío guardadas.</p>
+      }
+    </div>
+
+    <div class="seccion-nueva-direccion">
+      <h4>Agregar nueva dirección</h4>
+
+      @if (deliveryAddressService.latitude() == null && deliveryAddressService.longitude() == null) {
         <app-envio-geocode></app-envio-geocode>
- 
-    }
-    @else{
+      } @else {
         <app-envio-map></app-envio-map>
-    }
-
-
-    }
-   
-
-
-
-
+      }
+    </div>
+  }
 </div>
-
