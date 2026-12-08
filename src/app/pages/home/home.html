@@ -2,6 +2,48 @@
   @if (authService.loggedUser()?.role == 'ROLE_CONSUMER') {
     <h3>Cuenta Consumidor</h3>
 
+    <div class="bloque-direcciones">
+      <div class="direcciones-header">
+        <span class="direcciones-titulo">Mis direcciones de envío</span>
+        <a [routerLink]="['/myAddresses']" class="btn-gestionar-direcciones">
+          {{ (deliveryAddressService.deliveryAddresses()?.length ?? 0) > 0
+            ? 'Gestionar direcciones'
+            : '+ Agregar dirección' }}
+        </a>
+      </div>
+
+      @if (deliveryAddressService.deliveryAddresses(); as direcciones) {
+        @if (direcciones.length > 0) {
+          <div class="direcciones-resumen">
+            @for (dir of direcciones; track dir.id) {
+              <div
+                class="direccion-chip"
+                [class.activa]="deliveryAddressService.activeAddress()?.id === dir.id"
+              >
+                <span class="direccion-chip-texto">{{ dir.address }}</span>
+
+                <div class="direccion-chip-badges">
+                  @if (dir.isDefault) {
+                    <span class="badge-mini defecto">Por defecto</span>
+                  }
+                  @if (
+                    deliveryAddressService.activeAddress()?.id === dir.id &&
+                    !dir.isDefault
+                  ) {
+                    <span class="badge-mini actual">En uso</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="sin-direcciones-home">
+            Todavía no tenés direcciones guardadas. Agregá una para hacer tus pedidos.
+          </p>
+        }
+      }
+    </div>
+
     <p>
       <a [routerLink]="['/store/list']">Buscar Comercios</a>
     </p>

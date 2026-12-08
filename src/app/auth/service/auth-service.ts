@@ -1,5 +1,5 @@
 import { LoggedUser } from './../models/LoggedUser';
-import { inject, Injectable, OnInit, signal } from "@angular/core";
+import { inject, Injectable, signal } from "@angular/core";
 import { TokenService } from "./token-service";
 import { HttpClient } from "@angular/common/http";
 import { AuthSuccessResponse } from "../dtos/authSuccessResponse";
@@ -7,6 +7,7 @@ import { LoginRequest } from "../dtos/loginRequest";
 import { RegisterRequest } from "../dtos/registerRequest";
 import { Router } from '@angular/router';
 import { UserService } from '../../services/user-service';
+import { DeliveryAddressService } from '../../services/delivery-address-service';
 import { Observable } from 'rxjs';
 import { MessageResponse } from '../dtos/messageResponse';
 
@@ -17,6 +18,7 @@ export class AuthService {
 
     private tokenService = inject(TokenService);
     private userService = inject(UserService);
+    private deliveryAddressService = inject(DeliveryAddressService);
     private http = inject(HttpClient);
     private apiRegisterUrl = "api/v1/auth/register";
     private apiLoginUrl = "api/v1/auth/login";
@@ -39,9 +41,7 @@ export class AuthService {
         }
     }
 
-
     login(loginData: LoginRequest) {
-
         this.error.set(null);
         this.needsEmailVerification.set(false);
 
@@ -49,40 +49,27 @@ export class AuthService {
             this.apiLoginUrl,
             loginData
         ).subscribe({
-
             next: (data) => {
-
                 this.tokenService.setToken(data.token);
-
-                let token = this.tokenService.getToken();
+                const token = this.tokenService.getToken();
 
                 if (token != null) {
-
                     this.logUser(token);
-
                     this.router.navigateByUrl('home');
-
                     this.error.set(null);
-
                 } else {
                     this.error.set("Error leyendo token");
                 }
             },
-
             error: (err) => {
-
                 console.log(err);
 
                 if (err.error?.exception === 'EmailNotVerifiedException') {
-
                     this.needsEmailVerification.set(true);
-
                     this.error.set(
                         "Debés verificar tu correo electrónico antes de iniciar sesión."
                     );
-
                 } else {
-
                     this.error.set(
                         err.error?.message ??
                         "No se pudo autenticar al usuario"
@@ -93,18 +80,14 @@ export class AuthService {
     }
 
     register(registerData: RegisterRequest) {
-
         this.error.set(null);
 
         this.http.post<MessageResponse>(
             this.apiRegisterUrl,
             registerData
         ).subscribe({
-
             next: (data) => {
-
                 this.tokenService.removeToken();
-
                 this.router.navigate(
                     ['/verify-email'],
                     {
@@ -113,13 +96,9 @@ export class AuthService {
                         }
                     }
                 );
-
             },
-
             error: (err) => {
-
                 console.log(err);
-
                 this.error.set(
                     err.error?.message ??
                     "No se pudo registrar al usuario"
@@ -129,7 +108,6 @@ export class AuthService {
     }
 
     verifyEmail(token: string): Observable<MessageResponse> {
-
         return this.http.post<MessageResponse>(
             this.apiVerifyEmailUrl,
             { token }
@@ -137,7 +115,6 @@ export class AuthService {
     }
 
     resendVerification(email: string): Observable<MessageResponse> {
-
         return this.http.post<MessageResponse>(
             this.apiResendVerificationUrl,
             { email }
@@ -161,9 +138,10 @@ export class AuthService {
         this.removeUserFromStorage();
         this.tokenService.removeToken();
         this.isUserLogged.set(false);
+        this.loggedUser.set(null);
+        this.deliveryAddressService.clearAddresses();
         sessionStorage.clear();
         this.router.navigateByUrl('');
-        
     }
 
     public getLoggedUser() {
@@ -171,7 +149,7 @@ export class AuthService {
     }
 
     private getUserFromStorage(): LoggedUser | null {
-        let storedValue = sessionStorage.getItem('loggedUser');
+        const storedValue = sessionStorage.getItem('loggedUser');
         if (storedValue == null) {
             return null;
         }
@@ -179,37 +157,37 @@ export class AuthService {
     }
 
     private setUserIntoStorage(loggedUser: LoggedUser) {
-        sessionStorage.setItem('loggedUser', JSON.stringify(loggedUser))
+        sessionStorage.setItem('loggedUser', JSON.stringify(loggedUser));
     }
 
     private removeUserFromStorage() {
         sessionStorage.removeItem('loggedUser');
     }
 
-
     private logUser(token: string) {
+        const decodedToken = this.tokenService.decodeToken(token);
 
-    let decodedToken = this.tokenService.decodeToken(token);
+        if (decodedToken != null) {
+            const loggedUser: LoggedUser = {
+                email: decodedToken.sub,
+                role: decodedToken.authorities[0]
+            };
 
-    if (decodedToken != null) {
+            this.setUserIntoStorage(loggedUser);
+            this.loggedUser.set(this.getUserFromStorage());
+            this.isUserLogged.set(true);
 
-        let loggedUser: LoggedUser = {
-            email: decodedToken.sub,
-            role: decodedToken.authorities[0]
-        };
+            if (loggedUser.role !== 'ROLE_ADMINISTRATOR') {
+                this.userService.getMyProfile();
+            }
 
-        this.setUserIntoStorage(loggedUser);
-        this.loggedUser.set(this.getUserFromStorage());
-        this.isUserLogged.set(true);
-
-        if (loggedUser.role !== 'ROLE_ADMINISTRATOR') {
-            this.userService.getMyProfile();
+            if (loggedUser.role === 'ROLE_CONSUMER') {
+                this.deliveryAddressService.getDeliveryAddresses();
+            }
         }
     }
-}
 
     forgotPassword(email: string): Observable<MessageResponse> {
-
         return this.http.post<MessageResponse>(
             this.apiForgotPasswordUrl,
             { email }
@@ -217,7 +195,6 @@ export class AuthService {
     }
 
     validateResetToken(token: string): Observable<MessageResponse> {
-
         return this.http.post<MessageResponse>(
             this.apiValidateResetTokenUrl,
             { token }
@@ -228,7 +205,6 @@ export class AuthService {
         token: string,
         newPassword: string
     ): Observable<MessageResponse> {
-
         return this.http.post<MessageResponse>(
             this.apiResetPasswordUrl,
             { token, newPassword }

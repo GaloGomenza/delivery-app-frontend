@@ -45,7 +45,74 @@ nav div a {
   font-weight: 700;
 }
 
-/* 4. Email del usuario logueado y etiqueta de Administrador */
+/* 4. Píldora con dirección activa + etiqueta "Cambiar" */
+.direccion-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 340px;
+  padding: 0.35rem 0.45rem 0.35rem 0.8rem;
+  background-color: var(--bg-crema);
+  border: var(--borde-fino);
+  border-radius: var(--radio-pill);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.direccion-header:hover {
+  background-color: #F4DFCE;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px var(--tinta-oscura);
+}
+
+.pin-icono {
+  width: 15px;
+  height: 15px;
+  fill: var(--terracota-error);
+  flex-shrink: 0;
+}
+
+.direccion-texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--tinta-oscura);
+}
+
+.badge-cambiar {
+  flex-shrink: 0;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  background-color: var(--azul-denim);
+  border: 1.2px solid var(--tinta-oscura);
+  border-radius: var(--radio-pill);
+}
+
+/* Botón cuando el consumidor aún no tiene direcciones */
+.btn-agregar-direccion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1.15rem;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--tinta-oscura);
+  background-color: #FFF3D6;
+  border: var(--borde-fino);
+  border-radius: var(--radio-pill);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.btn-agregar-direccion:hover {
+  background-color: var(--rosa-principal);
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px var(--tinta-oscura);
+}
+
+/* 5. Email del usuario logueado y etiqueta de Administrador */
 a[routerLink="myProfile"],
 nav div > span {
   display: inline-flex;
@@ -80,8 +147,7 @@ a[routerLink="myProfile"]:hover {
   text-underline-offset: 3px;
 }
 
-/* 5. Botones tipo píldora (Cambiar dirección, Cerrar Sesión, Registrarme, Iniciar Sesión) */
-a[routerLink="myAddresses"],
+/* 6. Botones tipo píldora (Cerrar Sesión, Registrarme, Iniciar Sesión) */
 a[href="#"],
 a[routerLink="register"],
 a[routerLink="login"] {
@@ -95,21 +161,17 @@ a[routerLink="login"] {
   transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
-/* Cambiar dirección de envío (crema) */
-a[routerLink="myAddresses"],
 a[routerLink="register"] {
   background-color: var(--bg-crema);
   color: var(--tinta-oscura);
 }
 
-a[routerLink="myAddresses"]:hover,
 a[routerLink="register"]:hover {
   background-color: #F4DFCE;
   transform: translate(-1px, -1px);
   box-shadow: 2px 2px 0px var(--tinta-oscura);
 }
 
-/* Cerrar sesión (terracota suave) */
 a[href="#"] {
   background-color: #FFF5F6;
   color: var(--terracota-error);
@@ -122,7 +184,6 @@ a[href="#"]:hover {
   box-shadow: 2px 2px 0px var(--tinta-oscura);
 }
 
-/* Iniciar sesión (azul denim) */
 a[routerLink="login"] {
   background-color: var(--azul-denim);
   color: #FFFFFF;
@@ -139,8 +200,8 @@ nav div a:active {
   box-shadow: none;
 }
 
-/* 6. Adaptación a pantallas chicas */
-@media (max-width: 600px) {
+/* 7. Adaptación a pantallas chicas */
+@media (max-width: 640px) {
   nav {
     padding: 0.9rem 1rem;
     justify-content: center;
@@ -149,5 +210,9 @@ nav div a:active {
   nav div {
     width: 100%;
     justify-content: center;
+  }
+
+  .direccion-header {
+    max-width: 100%;
   }
 }

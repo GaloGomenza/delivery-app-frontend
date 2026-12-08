@@ -63,6 +63,9 @@ export class Home implements OnInit {
 
     }
 
+    if (rol === 'ROLE_CONSUMER') {
+      this.deliveryAddressService.getDeliveryAddresses();
+    }
   }
 
   cargarMercadoPago(): void {
