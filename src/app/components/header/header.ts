@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { AuthService } from '../../auth/service/auth-service';
 import { RouterLink } from '@angular/router';
 import { UserService } from '../../services/user-service';
+import { DeliveryAddressService } from '../../services/delivery-address-service';
 
 @Component({
   selector: 'app-header',
@@ -13,6 +14,7 @@ export class Header {
 
   authService = inject(AuthService);
   userService = inject(UserService);
+  deliveryAddressService = inject(DeliveryAddressService);
 
   displayName = computed(() => {
     const user = this.userService.user();

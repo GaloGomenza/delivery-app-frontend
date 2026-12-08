@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal, OnInit } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 
 export interface DeliveryAddress {
   id?: number;
@@ -9,149 +9,134 @@ export interface DeliveryAddress {
   isDefault: boolean;
 }
 
-
 @Injectable({
   providedIn: 'root',
 })
 export class DeliveryAddressService {
-
-  address = signal<String | null>(null);
+  address = signal<string | null>(null);
   latitude = signal<number | null>(null);
   longitude = signal<number | null>(null);
 
   deliveryAddresses = signal<DeliveryAddress[] | null>(null);
-
   currentDeliveryAddress = signal<DeliveryAddress | null>(null);
+  error = signal<string | null>(null);
 
-  error = signal<String | null>(null);
+  activeAddress = computed<DeliveryAddress | null>(() => {
+    const current = this.currentDeliveryAddress();
+    if (current) return current;
+
+    const list = this.deliveryAddresses();
+    if (list && list.length > 0) {
+      return list.find((a) => a.isDefault) ?? list[0];
+    }
+
+    return null;
+  });
 
   private http = inject(HttpClient);
   private apiUrl = 'api/v1/users/me/delivery-address';
 
   constructor() {
-    const currentDeliveryAddress = this.getCurrentDeliveryAddress();
-    if (currentDeliveryAddress == null) {
-      this.http.get<DeliveryAddress[]>(this.apiUrl).subscribe({
-        next: (data) => {
-          for (let index = 0; index < data.length; index++) {
-            const element = data[index];
-            if (element.isDefault) {
-              this.setCurrentDeliveryAddress(element);
-            }
-          }
-        },
-        error: (err) => {
-          console.log('error en delivery addresses');
-        }
-      })
-    }
-    else {
-      this.currentDeliveryAddress.set(currentDeliveryAddress);
+    const stored = this.getCurrentDeliveryAddress();
+    if (stored != null) {
+      this.currentDeliveryAddress.set(stored);
     }
   }
 
-
-
-
-  getDeliveryAddresses() {
+  getDeliveryAddresses(): void {
     this.http.get<DeliveryAddress[]>(this.apiUrl).subscribe({
       next: (data) => {
         this.deliveryAddresses.set(data);
-        /*if (this.deliveryAddresses.length == 0) {
+
+        if (data.length === 0) {
+          this.removeCurrentDeliveryAddress();
+          return;
+        }
+
+        const current = this.currentDeliveryAddress() ?? this.getCurrentDeliveryAddress();
+        const existingCurrent = current
+          ? data.find((item) => item.id === current.id)
+          : undefined;
+
+        if (existingCurrent) {
+          this.setCurrentDeliveryAddress(existingCurrent);
+        } else {
+          const defaultAddress = data.find((item) => item.isDefault) ?? data[0];
+          this.setCurrentDeliveryAddress(defaultAddress);
+        }
+      },
+      error: () => {
+        console.log('error en delivery addresses');
+      },
+    });
+  }
+
+  createDeliveryAddress(body: DeliveryAddress): void {
+    this.http.post<DeliveryAddress>(this.apiUrl, body).subscribe({
+      next: () => {
+        this.address.set(null);
+        this.latitude.set(null);
+        this.longitude.set(null);
+        this.getDeliveryAddresses();
+      },
+      error: () => {
+        console.log('error creating delivery address');
+      },
+    });
+  }
+
+  deleteDeliveryAddress(id: number): void {
+    this.http.delete<void>(`${this.apiUrl}/${id}`).subscribe({
+      next: () => {
+        if (this.currentDeliveryAddress()?.id === id) {
           this.removeCurrentDeliveryAddress();
         }
-        let existsCurrentDeliveryAddress = false;
-        */
-
-        for (let index = 0; index < data.length; index++) {
-            const element = data[index];
-            if (element.isDefault) {
-              this.setCurrentDeliveryAddress(element);
-            }
-        }
-        /*for (let index = 0; index < data.length; index++) {
-          const element = data[index];
-          if (element.id == this.getCurrentDeliveryAddress()?.id) {
-            existsCurrentDeliveryAddress = true;
-          } */
-        /*
-        }
-        if (!existsCurrentDeliveryAddress) {
-          this.updateCurrentDeliveryAddressToDefault();
-        }*/
-      },
-      error: (err) => {
-        console.log('error en delivery addresses');
-      }
-    })
-  }
-
-  createDeliveryAddress(body: DeliveryAddress) {
-    this.http.post<DeliveryAddress>(this.apiUrl, body).subscribe({
-      next: (data) => {
         this.getDeliveryAddresses();
       },
-      error: (err) => {
-        console.log('error creating delivery address');
-      }
-    })
-  }
-
-  deleteDeliveryAddress(id: number) {
-    this.http.delete<void>(this.apiUrl + '/' + id).subscribe({
-      next: (data) => {
-        this.getDeliveryAddresses();
-
-      },
-      error: (err) => {
+      error: () => {
         console.log('error deleting delivery address');
-      }
-    })
+      },
+    });
   }
 
-  setDeliveryAddressAsDefault(id: number) {
-    this.http.patch<DeliveryAddress>(this.apiUrl + '/' + id, '').subscribe({
-      next: (data) => {
+  setDeliveryAddressAsDefault(id: number): void {
+    this.http.patch<DeliveryAddress>(`${this.apiUrl}/${id}`, '').subscribe({
+      next: (updated) => {
+        if (updated) {
+          this.setCurrentDeliveryAddress(updated);
+        }
         this.getDeliveryAddresses();
       },
-      error: (err) => {
-        console.log('error deleting delivery address');
-      }
-    })
+      error: () => {
+        console.log('error setting default delivery address');
+      },
+    });
   }
 
-
-  updateCurrentDeliveryAddressToDefault() {
-    this.removeCurrentDeliveryAddress();
-
-    const data = this.deliveryAddresses();
-    if (data != null) {
-      for (let index = 0; index < data.length; index++) {
-        const element = data[index];
-        if (element.isDefault) {
-          this.setCurrentDeliveryAddress(element);
-        }
-      }
-    }
-  }
-
-
-  setCurrentDeliveryAddress(deliveryAddress: DeliveryAddress) {
+  setCurrentDeliveryAddress(deliveryAddress: DeliveryAddress): void {
     sessionStorage.setItem('currentDeliveryAddress', JSON.stringify(deliveryAddress));
+    this.currentDeliveryAddress.set(deliveryAddress);
   }
 
   getCurrentDeliveryAddress(): DeliveryAddress | null {
-    let storedValue = sessionStorage.getItem('currentDeliveryAddress');
+    const storedValue = sessionStorage.getItem('currentDeliveryAddress');
     if (storedValue == null) {
       return null;
     }
     return JSON.parse(storedValue);
   }
 
-  removeCurrentDeliveryAddress() {
+  removeCurrentDeliveryAddress(): void {
     sessionStorage.removeItem('currentDeliveryAddress');
+    this.currentDeliveryAddress.set(null);
   }
 
-
-
+  clearAddresses(): void {
+    this.removeCurrentDeliveryAddress();
+    this.deliveryAddresses.set(null);
+    this.address.set(null);
+    this.latitude.set(null);
+    this.longitude.set(null);
+    this.error.set(null);
+  }
 }

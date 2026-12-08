@@ -1,29 +1,47 @@
 <nav>
 
-    @if (authService.isUserLogged()) {
+  @if (authService.isUserLogged()) {
     <a routerLink="home">
-        <p>DELIVERY APP</p>
+      <p>DELIVERY APP</p>
     </a>
 
     <div>
-        @if (authService.loggedUser()?.role == 'ROLE_CONSUMER') {
-        <a routerLink="myAddresses">Cambiar Direccion de Envio</a>
-        }
-        @if (authService.loggedUser()?.role !== 'ROLE_ADMINISTRATOR') {
-        <a routerLink="myProfile">{{displayName()}}</a>
+      @if (authService.loggedUser()?.role == 'ROLE_CONSUMER') {
+        @if (deliveryAddressService.activeAddress(); as direccion) {
+          <a
+            routerLink="myAddresses"
+            class="direccion-header"
+            title="Hacé clic para cambiar o gestionar tus direcciones de envío"
+          >
+            <svg class="pin-icono" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" />
+            </svg>
+            <span class="direccion-texto">{{ direccion.address }}</span>
+            <span class="badge-cambiar">Cambiar</span>
+          </a>
         } @else {
-        <span>Administrador</span>
+          <a routerLink="myAddresses" class="btn-agregar-direccion">
+            + Agregar dirección
+          </a>
         }
-        <a href=# (click)="authService.logout()">Cerrar Sesión</a>
+      }
+
+      @if (authService.loggedUser()?.role !== 'ROLE_ADMINISTRATOR') {
+        <a routerLink="myProfile">{{ displayName() }}</a>
+      } @else {
+        <span>Administrador</span>
+      }
+
+      <a href="#" (click)="authService.logout()">Cerrar Sesión</a>
     </div>
-    }@else {
+  } @else {
     <a routerLink="">
-        <p>DELIVERY APP</p>
+      <p>DELIVERY APP</p>
     </a>
 
     <div>
-        <a routerLink="register">Registrarme</a>
-        <a routerLink="login">Iniciar Sesión</a>
+      <a routerLink="register">Registrarme</a>
+      <a routerLink="login">Iniciar Sesión</a>
     </div>
-    }
+  }
 </nav>
