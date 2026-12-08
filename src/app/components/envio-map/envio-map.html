@@ -1,26 +1,38 @@
 <div>
-    
-    {{deliveryAddressService.address()}}
-    <br> <br>
-    <form [formGroup]="formulario" class="formulario">
-        <div class="grupo-form">
-            <label for="name">Datos Adicionales</label>
-            <input type="text" formControlName="addtionalAddress" id="addtionalAddress" placeholder="Piso / Departamento">
-            @if (formulario.controls['addtionalAddress'].errors && formulario.controls['addtionalAddress'].touched) {
-                @if(formulario.controls['addtionalAddress'].hasError('maxlength')){
-                <p class="error-texto">El campo debe tener menos de 20 caracteres </p>
-                }
-            }
-        </div>
-        <div class="grupo-form">
-            <label for="address">Ajustar Punto de Entrega</label>
-            <div id="map" class="grupo-form">
-            Cargando mapa...
-            </div>
-        </div>
-        <button (click)="cancelar()" class="btn-cancel">Cancelar</button>
-        <button (click)="guardar()" class="btn-submit" [disabled]="formulario.invalid">Guardar dirección</button>
+  <div class="direccion-seleccionada">
+    <b>Dirección seleccionada</b>
+    <span>{{ deliveryAddressService.address() }}</span>
+  </div>
 
-    </form>
+  <form [formGroup]="formulario" class="formulario">
+    <div class="grupo-form">
+      <label for="addtionalAddress">Datos Adicionales</label>
+      <input
+        type="text"
+        formControlName="addtionalAddress"
+        id="addtionalAddress"
+        placeholder="Piso / Departamento"
+      />
+      @if (formulario.controls['addtionalAddress'].errors && formulario.controls['addtionalAddress'].touched) {
+        @if (formulario.controls['addtionalAddress'].hasError('maxlength')) {
+          <p class="error-texto">El campo debe tener menos de 20 caracteres</p>
+        }
+      }
+    </div>
+
+    <div class="grupo-form">
+      <label for="map">Ajustar Punto de Entrega</label>
+      <div id="map">
+        Cargando mapa...
+      </div>
+    </div>
+
+    <button type="button" (click)="cancelar()" class="btn-cancel">
+      Cancelar
+    </button>
+    <button type="button" (click)="guardar()" class="btn-submit" [disabled]="formulario.invalid">
+      Guardar dirección
+    </button>
+  </form>
 </div>
 

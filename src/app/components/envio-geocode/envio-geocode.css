@@ -1,0 +1,29 @@
+.lista-sugerencias {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.lista-sugerencias li {
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tinta-oscura);
+  background-color: #FFFFFF;
+  border: var(--borde-fino);
+  border-radius: var(--radio-input);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.lista-sugerencias li:hover {
+  background-color: var(--bg-crema);
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px var(--tinta-oscura);
+}
+
+.lista-sugerencias li:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}

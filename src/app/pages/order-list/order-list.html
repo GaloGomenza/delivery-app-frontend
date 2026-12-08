@@ -1,27 +1,43 @@
 <div class="contenedor">
   <div class="encabezado">
     <h2>Mis pedidos</h2>
+
+    <select
+      [ngModel]="statusFilter()"
+      (ngModelChange)="onStatusFilterChange($event)"
+      class="filtro-estado"
+    >
+      <option value="">Todos los estados</option>
+      <option value="PENDING">Pendiente</option>
+      <option value="CONFIRMED">Confirmado</option>
+      <option value="CONFIRMED_ASSIGNED">Asignado</option>
+      <option value="DISPATCHED">En camino</option>
+      <option value="COMPLETED">Completado</option>
+      <option value="CANCELLED">Cancelado</option>
+    </select>
   </div>
 
-  @if (orderService.error() != '') {
-    <p class="error">{{ orderService.error() }}</p>
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
   }
 
   @if (mensajeResena()) {
     <p class="mensaje-exito">{{ mensajeResena() }}</p>
   }
 
-  @if (orderService.orders().length == 0) {
+  @if (loading()) {
+    <p>Cargando pedidos...</p>
+  } @else if (orders().length === 0) {
     <p>No tienes pedidos</p>
   } @else {
     <div class="lista-pedidos">
-      @for (order of sortedOrders(); track order.id) {
+      @for (order of orders(); track order.id) {
         <article class="tarjeta-pedido">
           <div class="pedido-header">
-            <b>Comercio</b> <span>{{ order.storeName }}</span>
-            
+            <span class="badge-pedido">{{ order.storeName || 'Comercio' }}</span>
+
             <div class="acciones-pedido">
-              @if (order.status === 'COMPLETED' && !order.reviewed) {
+              @if (esConsumidor() && order.status === 'COMPLETED' && !order.reviewed) {
                 <button
                   type="button"
                   class="btn-resenar"
@@ -29,7 +45,7 @@
                 >
                   ★ Dejar reseña
                 </button>
-              } @else if (order.status === 'COMPLETED' && order.reviewed) {
+              } @else if (esConsumidor() && order.status === 'COMPLETED' && order.reviewed) {
                 <span class="badge-resenado">Ya reseñado ✓</span>
               }
 
@@ -41,8 +57,13 @@
 
           <div class="datos-pedido">
             <div class="grupo-dato">
-              <b>Comercio</b>
-              <span>{{ order.storeName || 'Comercio' }}</span>
+              <b>Total</b>
+              <span>${{ order.total }}</span>
+            </div>
+
+            <div class="grupo-dato">
+              <b>Entrega en</b>
+              <span>{{ order.customerAddress }}</span>
             </div>
 
             <div class="grupo-dato">
@@ -55,6 +76,29 @@
         </article>
       }
     </div>
+
+    <div class="paginacion">
+      <button
+        type="button"
+        (click)="irAPagina(page() - 1)"
+        [disabled]="page() === 0"
+      >
+        Anterior
+      </button>
+
+      <span>
+        Página {{ page() + 1 }} de {{ totalPages() || 1 }}
+        ({{ totalElements() }} pedidos)
+      </span>
+
+      <button
+        type="button"
+        (click)="irAPagina(page() + 1)"
+        [disabled]="page() + 1 >= totalPages()"
+      >
+        Siguiente
+      </button>
+    </div>
   }
 
   <!-- Modal para crear reseña -->
@@ -62,7 +106,7 @@
     <div class="modal-backdrop" (click)="cerrarModalResena()">
       <div class="modal-resena" (click)="$event.stopPropagation()">
         <h3>Reseñar {{ pedido.storeName || 'comercio' }}</h3>
-        
+
         <div class="selector-estrellas">
           <label>Tu calificación:</label>
           <div class="estrellas-input">

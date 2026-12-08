@@ -19,7 +19,7 @@
     <table>
       <thead>
         <tr>
-          <th (click)="ordenar('id')">ID{{ flecha('id') }}</th>
+          <th>Cliente</th>
           <th (click)="ordenar('paymentType')">Tipo de Pago{{ flecha('paymentType') }}</th>
           <th (click)="ordenar('total')">Total{{ flecha('total') }}</th>
           <th (click)="ordenar('status')">Status{{ flecha('status') }}</th>
@@ -30,7 +30,7 @@
       <tbody>
         @for (order of orders(); track order.id) {
           <tr>
-            <td>#{{ order.id }}</td>
+            <td>{{ order.consumerName }}</td>
             <td>{{ order.paymentType }}</td>
             <td>
               <strong class="precio-total">${{ order.total }}</strong>
@@ -41,7 +41,7 @@
               </span>
             </td>
             <td class="actions">
-              <a [routerLink]="['/orders/', order.id]">
+              <a [routerLink]="['/orders', order.id]">
                 Ver pedido
               </a>
             </td>

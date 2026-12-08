@@ -1,105 +1,71 @@
-<div class='contenedor'>
-    @if (authService.loggedUser() != null) {
-
-    }
-    @if ((authService.loggedUser()?.role == 'ROLE_CONSUMER')){
-
-
+<div class="contenedor">
+  @if (authService.loggedUser()?.role == 'ROLE_CONSUMER') {
     <h3>Cuenta Consumidor</h3>
 
     <p>
-        <a [routerLink]="['/store/list']">
-            Buscar Comercios
-        </a>
+      <a [routerLink]="['/store/list']">Buscar Comercios</a>
     </p>
 
     <p>
-        <a [routerLink]="['/consumer/products']">
-            Ver todos los productos
-        </a>
+      <a [routerLink]="['/consumer/products']">Ver todos los productos</a>
     </p>
 
     <p>
-        <a [routerLink]="['/orders/my-orders']">
-            Ver mis Pedidos
-        </a>
+      <a [routerLink]="['/orders/my-orders']">Ver mis Pedidos</a>
     </p>
-
-    }
-    @else if (authService.loggedUser()?.role == 'ROLE_MERCHANT') {
-
+  } @else if (authService.loggedUser()?.role == 'ROLE_MERCHANT') {
     <h3>Cuenta Comerciante</h3>
 
     <p class="administrar-comercios">
-        <a [routerLink]="['/store/list']">Administrar mis comercios</a>
+      <a [routerLink]="['/store/list']">Administrar mis comercios</a>
     </p>
 
     <div class="pedidos-comercio">
-        <button type="button" (click)="onNavigate(navSelect.value)" [disabled]="stores().length === 0">
-            Ver pedidos
-        </button>
+      <button type="button" (click)="onNavigate(navSelect.value)" [disabled]="stores().length === 0">
+        Ver pedidos
+      </button>
 
-        <select #navSelect [disabled]="stores().length === 0">
-            @for (store of stores(); track store.id) {
-            <option [value]="store.id">{{ store.name }}</option>
-            }
-        </select>
+      <select #navSelect [disabled]="stores().length === 0">
+        @for (store of stores(); track store.id) {
+          <option [value]="store.id">{{ store.name }}</option>
+        }
+      </select>
     </div>
-    } @else if (authService.loggedUser()?.role == 'ROLE_RIDER'){
-
+  } @else if (authService.loggedUser()?.role == 'ROLE_RIDER') {
     <h3>Cuenta Repartidor</h3>
 
     <p><a [routerLink]="['/orders/unassigned']">Ver Pedidos sin Asignar</a></p>
 
     <p><a [routerLink]="['/orders/my-orders']">Ver mis Pedidos</a></p>
-
-    } @else if (authService.loggedUser()?.role == 'ROLE_ADMINISTRATOR') {
-
+  } @else if (authService.loggedUser()?.role == 'ROLE_ADMINISTRATOR') {
     <h3>Cuenta Administrador</h3>
 
     @if (mercadoPagoEstado() != null) {
-    <div class="mercado-pago">
+      <div class="mercado-pago">
         <span class="mercado-pago-titulo">Mercado Pago</span>
 
         @if (mercadoPagoEstado() == 'conectado') {
-        <span class="mercado-pago-estado conectado">Conectado</span>
+          <span class="mercado-pago-estado conectado">Conectado</span>
         } @else {
-        <span class="mercado-pago-estado error">No conectado</span>
+          <span class="mercado-pago-estado error">No conectado</span>
         }
 
         @if (mercadoPagoDetalle() != '') {
-        <span class="mercado-pago-detalle">{{ mercadoPagoDetalle() }}</span>
+          <span class="mercado-pago-detalle">{{ mercadoPagoDetalle() }}</span>
         }
-    </div>
+      </div>
     }
-
-    }
-
-    @else if (authService.loggedUser()?.role == 'ROLE_ADMINISTRATOR') {
-
-    <h3>Panel de Administrador</h3>
 
     <p>
-        <a [routerLink]="['/admin/users']">
-            Ver todos los usuarios
-        </a>
+      <a [routerLink]="['/admin/users']">Ver todos los usuarios</a>
     </p>
 
     <p>
-        <a [routerLink]="['/admin/stores']">
-            Ver todos los comercios
-        </a>
+      <a [routerLink]="['/admin/stores']">Ver todos los comercios</a>
     </p>
 
     <p>
-        <a [routerLink]="['/admin/products']">
-            Ver todos los productos
-        </a>
+      <a [routerLink]="['/admin/products']">Ver todos los productos</a>
     </p>
-
-    }
-
-
-
-
+  }
 </div>

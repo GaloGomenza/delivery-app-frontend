@@ -1,3 +1,15 @@
+/* Botón "+ Nuevo comercio" en azul denim */
+.header a.btn-primary {
+  background-color: var(--azul-denim);
+  color: #FFFFFF;
+}
+
+.header a.btn-primary:hover {
+  background-color: var(--azul-denim-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px var(--tinta-oscura);
+}
+
 /* Columnas ordenables al hacer clic */
 th:not(:last-child) {
   cursor: pointer;
@@ -13,7 +25,7 @@ th:last-child {
   text-align: right;
 }
 
-/* Diferenciar "Ver comercio" (azul denim) de "Editar" (teal) */
+/* Diferenciar "Ver comercio" (azul denim) de "Editar / Ver productos" (teal) */
 .actions a:first-child {
   background-color: var(--azul-denim);
   color: #FFFFFF;
