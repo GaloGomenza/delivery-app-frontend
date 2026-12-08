@@ -6,6 +6,7 @@ import { forkJoin } from 'rxjs';
 
 import { CartService } from '../../services/cart-service';
 import { OrderService } from '../../services/order-service';
+import { PaymentService } from '../../services/payment-service';
 import { ProductService } from '../../services/product-service';
 
 import { PaymentType } from '../../models/OrderEnums';
@@ -23,6 +24,7 @@ export class Cart implements OnInit{
   cartService = inject(CartService);
 
   private orderService = inject(OrderService);
+  private paymentService = inject(PaymentService);
   private productService = inject(ProductService);
   private deliveryAddressService = inject(DeliveryAddressService);
   private router = inject(Router);
@@ -137,6 +139,12 @@ export class Cart implements OnInit{
     this.orderService.createOrder(request).subscribe({
       next: (order) => {
         this.cartService.clear();
+
+        if (this.paymentType === 'PAGODIGITAL') {
+          this.iniciarPago(order.id);
+          return;
+        }
+
         this.enviando = false;
         this.router.navigate(['/orders', order.id]);
       },
@@ -161,6 +169,40 @@ export class Cart implements OnInit{
             this.cartService.syncProducts(productosActualizados),
           error: () => {},
         });
+      },
+    });
+  }
+
+  private iniciarPago(orderId: number): void {
+    this.paymentService.createCheckout(orderId).subscribe({
+      next: (preference) => {
+        /*
+          hay que usar el checkout normal (initPoint)
+          la url legacy (sandbox.mercadopago.com.ar) tira "Oh, no, algo anduvo mal".
+          si usamos credenciales de prueba, initPoint igualmente lleva al checkout de prueba
+        */
+        const url = preference.initPoint || preference.sandboxInitPoint;
+
+        if (!url) {
+          this.enviando = false;
+          alert('El pedido se creó, pero Mercado Pago no devolvió un link de pago.');
+          this.router.navigate(['/orders', orderId]);
+          return;
+        }
+
+        window.location.href = url;
+      },
+
+      error: (err) => {
+        console.error(err);
+
+        const message =
+          err.error?.message ||
+          'El pedido se creó, pero no se pudo iniciar el pago con Mercado Pago.';
+
+        this.enviando = false;
+        alert(message);
+        this.router.navigate(['/orders', orderId]);
       },
     });
   }

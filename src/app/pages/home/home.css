@@ -171,6 +171,50 @@ h3 {
   box-shadow: 1px 1px 0px var(--tinta-oscura);
 }
 
+.mercado-pago {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+  padding: 1rem 1.1rem;
+  background-color: var(--bg-crema);
+  border: var(--borde-fino);
+  border-radius: var(--radio-input);
+  box-shadow: 3px 3px 0px var(--tinta-oscura);
+}
+
+.mercado-pago-titulo {
+  font-weight: 800;
+  color: var(--tinta-oscura);
+}
+
+.mercado-pago-estado {
+  padding: 0.2rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  border: var(--borde-fino);
+  border-radius: var(--radio-pill);
+  box-shadow: 2px 2px 0px var(--tinta-oscura);
+}
+
+.mercado-pago-estado.conectado {
+  background-color: var(--teal-acento);
+  color: #FFFFFF;
+}
+
+.mercado-pago-estado.error {
+  background-color: var(--rosa-principal);
+  color: var(--tinta-oscura);
+}
+
+.mercado-pago-detalle {
+  width: 100%;
+  font-size: 0.82rem;
+  color: var(--tinta-oscura);
+  word-break: break-word;
+}
+
 @media (max-width: 560px) {
   .contenedor {
     padding: 1.5rem;
