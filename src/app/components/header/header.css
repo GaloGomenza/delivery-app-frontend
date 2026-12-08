@@ -1,10 +1,3 @@
-nav div a {
-    text-decoration: none;
-    color: var(--tinta-oscura);
-    font-size: 1rem;
-    font-weight: 700;
-}
-
 /* 1. Barra de navegación superior */
 nav {
   display: flex;
@@ -17,7 +10,7 @@ nav {
   border-bottom: var(--borde-fino);
 }
 
-/* 2. Marca / Logo ("Delivery App" con estilo del título de portada) */
+/* 2. Marca / Logo ("DELIVERY APP") */
 nav > a {
   text-decoration: none;
   transition: transform 0.12s ease;
@@ -42,26 +35,36 @@ nav div {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.85rem;
+  gap: 0.75rem;
 }
 
-/* 4. Email del usuario logueado (enlace limpio al perfil, sin aspecto de botón) */
-a[routerLink="myProfile"] {
+nav div a {
+  text-decoration: none;
+  color: var(--tinta-oscura);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* 4. Email del usuario logueado y etiqueta de Administrador */
+a[routerLink="myProfile"],
+nav div > span {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.4rem 0.75rem;
-  font-size: 0.9rem;
+  padding: 0.42rem 0.8rem;
+  font-size: 0.88rem;
   font-weight: 700;
-  text-decoration: none;
   color: var(--tinta-oscura);
-  background-color: transparent;
   border-radius: var(--radio-input);
+}
+
+a[routerLink="myProfile"] {
+  background-color: transparent;
   transition: background-color 0.15s ease;
 }
 
-/* Punto verde azulado que indica sesión activa */
-a[routerLink="myProfile"]::before {
+a[routerLink="myProfile"]::before,
+nav div > span::before {
   content: '';
   width: 9px;
   height: 9px;
@@ -77,13 +80,14 @@ a[routerLink="myProfile"]:hover {
   text-underline-offset: 3px;
 }
 
-/* 5. Botones tipo píldora (Cerrar Sesión, Registrarme, Iniciar Sesión) */
+/* 5. Botones tipo píldora (Cambiar dirección, Cerrar Sesión, Registrarme, Iniciar Sesión) */
+a[routerLink="myAddresses"],
 a[href="#"],
 a[routerLink="register"],
 a[routerLink="login"] {
   display: inline-block;
   padding: 0.5rem 1.15rem;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 700;
   text-decoration: none;
   border: var(--borde-fino);
@@ -91,7 +95,21 @@ a[routerLink="login"] {
   transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
-/* Cerrar sesión (estilo de salida en tono terracota) */
+/* Cambiar dirección de envío (crema) */
+a[routerLink="myAddresses"],
+a[routerLink="register"] {
+  background-color: var(--bg-crema);
+  color: var(--tinta-oscura);
+}
+
+a[routerLink="myAddresses"]:hover,
+a[routerLink="register"]:hover {
+  background-color: #F4DFCE;
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px var(--tinta-oscura);
+}
+
+/* Cerrar sesión (terracota suave) */
 a[href="#"] {
   background-color: #FFF5F6;
   color: var(--terracota-error);
@@ -104,22 +122,10 @@ a[href="#"]:hover {
   box-shadow: 2px 2px 0px var(--tinta-oscura);
 }
 
-/* Registrarme (botón secundario crema) */
-a[routerLink="register"] {
-  background-color: var(--bg-crema);
-  color: var(--tinta-oscura);
-}
-
-a[routerLink="register"]:hover {
-  background-color: #F4DFCE;
-  transform: translate(-1px, -1px);
-  box-shadow: 2px 2px 0px var(--tinta-oscura);
-}
-
-/* Iniciar sesión (botón principal azul denim) */
+/* Iniciar sesión (azul denim) */
 a[routerLink="login"] {
   background-color: var(--azul-denim);
-  color:#FFFFFF !important;
+  color: #FFFFFF;
 }
 
 a[routerLink="login"]:hover {

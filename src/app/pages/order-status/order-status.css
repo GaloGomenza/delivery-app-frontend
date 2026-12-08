@@ -184,3 +184,13 @@
     border-radius: 5px;
     margin-top: 10px;
 }
+
+#mapOrder {
+  width: 100%;
+  height: 400px;
+  margin-top: 1.5rem;
+  border: var(--borde-fino);
+  border-radius: var(--radio-input);
+  box-shadow: 3px 3px 0px var(--tinta-oscura);
+  overflow: hidden;
+}
