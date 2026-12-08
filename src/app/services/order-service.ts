@@ -14,7 +14,17 @@ export interface OrderFilter {
   status?: string;
 }
 
-
+export interface AdminOrderQueryFilter {
+  id?: number;
+  riderId?: number;
+  consumerId?: number;
+  storeId?: number;
+  customerAddress?: string;
+  totalMin?: number;
+  totalMax?: number;
+  status?: string;
+  paymentType?: string;
+}
 
 @Injectable({
     providedIn: 'root',
@@ -129,4 +139,26 @@ export class OrderService {
     createOrder(body: CreateOrderRequest): Observable<OrderResponse> {
     return this.http.post<OrderResponse>(this.url, body);
 }
+
+    getAllOrders(
+    query: PageQuery<OrderSortBy>,
+    filter?: AdminOrderQueryFilter
+  ): Observable<PaginationResult<OrderResponse>> {
+    let params = new HttpParams()
+      .set('page', query.page)
+      .set('size', query.size)
+      .set('sortBy', query.sortBy)
+      .set('direction', query.direction);
+
+    if (filter?.storeId != null) params = params.set('storeId', filter.storeId);
+    if (filter?.consumerId != null) params = params.set('consumerId', filter.consumerId);
+    if (filter?.riderId != null) params = params.set('riderId', filter.riderId);
+    if (filter?.status?.trim()) params = params.set('status', filter.status.trim());
+    if (filter?.paymentType?.trim()) params = params.set('paymentType', filter.paymentType.trim());
+    if (filter?.customerAddress?.trim()) params = params.set('customerAddress', filter.customerAddress.trim());
+    if (filter?.totalMin != null) params = params.set('totalMin', filter.totalMin);
+    if (filter?.totalMax != null) params = params.set('totalMax', filter.totalMax);
+
+    return this.http.get<PaginationResult<OrderResponse>>(this.url, { params });
+  }
 }

@@ -1,19 +1,36 @@
-import { Component, inject, computed, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms'; 
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../auth/service/auth-service';
 import { OrderResponse } from '../../models/OrderResponse';
+import { OrderSortBy, PageQuery } from '../../models/Pagination';
 import { OrderService } from '../../services/order-service';
-import { ReviewService } from '../../services/review-service'; 
+import { ReviewService } from '../../services/review-service';
 
 @Component({
   selector: 'app-order-list',
-  imports: [RouterLink, FormsModule], 
+  imports: [RouterLink, FormsModule],
   templateUrl: './order-list.html',
   styleUrl: './order-list.css',
 })
 export class OrderList implements OnInit {
-  orderService = inject(OrderService);
+  private orderService = inject(OrderService);
   private reviewService = inject(ReviewService);
+  private authService = inject(AuthService);
+
+  esConsumidor = computed(() => this.authService.loggedUser()?.role === 'ROLE_CONSUMER');
+
+  orders = signal<OrderResponse[]>([]);
+  page = signal(0);
+  size = signal(10);
+  sortBy = signal<OrderSortBy>('id');
+  direction = signal<'asc' | 'desc'>('desc');
+  statusFilter = signal('');
+  totalPages = signal(0);
+  totalElements = signal(0);
+
+  loading = signal(false);
+  error = signal<string | null>(null);
 
   pedidoAResenar = signal<OrderResponse | null>(null);
   rating = signal(5);
@@ -22,21 +39,61 @@ export class OrderList implements OnInit {
   enviandoResena = signal(false);
   errorResena = signal<string | null>(null);
   mensajeResena = signal<string | null>(null);
-  sortedOrders = computed(() =>
-    [...this.orderService.orders()].sort((a, b) => (b.id ?? 0) - (a.id ?? 0))
-  );
 
   ngOnInit(): void {
-    this.orderService.getMyOrders();
+    this.cargar();
+  }
+
+  cargar(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    const query: PageQuery<OrderSortBy> = {
+      page: this.page(),
+      size: this.size(),
+      sortBy: this.sortBy(),
+      direction: this.direction(),
+    };
+
+    this.orderService
+      .getAllOrders(query, {
+        status: this.statusFilter() || undefined,
+      })
+      .subscribe({
+        next: (res) => {
+          this.orders.set(res.content);
+          this.totalPages.set(res.totalPages);
+          this.totalElements.set(res.totalElements);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          console.log(err);
+          this.error.set('No se pudieron cargar los pedidos');
+          this.loading.set(false);
+        },
+      });
+  }
+
+  onStatusFilterChange(status: string): void {
+    this.statusFilter.set(status);
+    this.page.set(0);
+    this.cargar();
+  }
+
+  irAPagina(p: number): void {
+    if (p >= 0 && p < this.totalPages()) {
+      this.page.set(p);
+      this.cargar();
+    }
   }
 
   abrirModalResena(order: OrderResponse): void {
-  this.pedidoAResenar.set(order);
-  this.rating.set(5);
-  this.hoverRating.set(0);
-  this.comment.set('');
-  this.errorResena.set(null);
-}
+    this.pedidoAResenar.set(order);
+    this.rating.set(5);
+    this.hoverRating.set(0);
+    this.comment.set('');
+    this.errorResena.set(null);
+  }
 
   cerrarModalResena(): void {
     this.pedidoAResenar.set(null);
@@ -59,10 +116,11 @@ export class OrderList implements OnInit {
         next: () => {
           this.enviandoResena.set(false);
           this.cerrarModalResena();
-          this.mensajeResena.set(`¡Gracias! Tu reseña para ${pedido.storeName || 'el comercio'} fue publicada.`);
+          this.mensajeResena.set(
+            `¡Gracias! Tu reseña para ${pedido.storeName || 'el comercio'} fue publicada.`
+          );
 
-          // Marca el pedido como reseñado en pantalla para ocultar el botón
-          this.orderService.orders.update((lista) =>
+          this.orders.update((lista) =>
             lista.map((o) => (o.id === pedido.id ? { ...o, reviewed: true } : o))
           );
         },
