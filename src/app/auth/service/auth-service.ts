@@ -7,6 +7,8 @@ import { LoginRequest } from "../dtos/loginRequest";
 import { RegisterRequest } from "../dtos/registerRequest";
 import { Router } from '@angular/router';
 import { UserService } from '../../services/user-service';
+import { Observable } from 'rxjs';
+import { MessageResponse } from '../dtos/messageResponse';
 
 @Injectable({
     providedIn: 'root',
@@ -17,14 +19,20 @@ export class AuthService {
     private userService = inject(UserService);
     private http = inject(HttpClient);
     private apiRegisterUrl = "api/v1/auth/register";
-    private apiLoginUrl = "api/v1/auth/login"
+    private apiLoginUrl = "api/v1/auth/login";
+    private apiVerifyEmailUrl = "api/v1/auth/verify-email";
+    private apiResendVerificationUrl = "api/v1/auth/resend-verification";
+    private apiForgotPasswordUrl = "api/v1/auth/forgot-password";
+    private apiValidateResetTokenUrl = "api/v1/auth/validate-reset-token";
+    private apiResetPasswordUrl = "api/v1/auth/reset-password";
     private router = inject(Router);
 
     public isUserLogged = signal<boolean>(false);
     public loggedUser = signal<LoggedUser | null>(null);
     public error = signal<string | null>(null);
+    public needsEmailVerification = signal<boolean>(false);
 
-    constructor(){
+    constructor() {
         const token = this.tokenService.getToken();
         if (token != null) {
             this.logUser(token);
@@ -33,65 +41,129 @@ export class AuthService {
 
 
     login(loginData: LoginRequest) {
-        this.http.post<AuthSuccessResponse>(this.apiLoginUrl, loginData).subscribe({
+
+        this.error.set(null);
+        this.needsEmailVerification.set(false);
+
+        this.http.post<AuthSuccessResponse>(
+            this.apiLoginUrl,
+            loginData
+        ).subscribe({
+
             next: (data) => {
+
                 this.tokenService.setToken(data.token);
+
                 let token = this.tokenService.getToken();
+
                 if (token != null) {
+
                     this.logUser(token);
+
                     this.router.navigateByUrl('home');
+
                     this.error.set(null);
+
                 } else {
                     this.error.set("Error leyendo token");
                 }
-
             },
+
             error: (err) => {
+
                 console.log(err);
-                this.error.set("No se pudo autenticar al usuario");
+
+                if (err.error?.exception === 'EmailNotVerifiedException') {
+
+                    this.needsEmailVerification.set(true);
+
+                    this.error.set(
+                        "Debés verificar tu correo electrónico antes de iniciar sesión."
+                    );
+
+                } else {
+
+                    this.error.set(
+                        err.error?.message ??
+                        "No se pudo autenticar al usuario"
+                    );
+                }
             }
-        })
+        });
     }
 
     register(registerData: RegisterRequest) {
-        this.http.post<AuthSuccessResponse>(this.apiRegisterUrl, registerData).subscribe({
+
+        this.error.set(null);
+
+        this.http.post<MessageResponse>(
+            this.apiRegisterUrl,
+            registerData
+        ).subscribe({
+
             next: (data) => {
-                this.tokenService.setToken(data.token);
-                let token = this.tokenService.getToken();
-                if (token != null) {
-                    this.logUser(token);
-                    this.router.navigateByUrl('home');
-                } else {
-                    this.error.set("Error leyendo token");
-                }
+
+                this.tokenService.removeToken();
+
+                this.router.navigate(
+                    ['/verify-email'],
+                    {
+                        queryParams: {
+                            email: data.email
+                        }
+                    }
+                );
 
             },
-            error: (err) => {
-                console.log(err);
-                this.error.set("No se pudo registrar al usuario");
-            }
-        })
 
+            error: (err) => {
+
+                console.log(err);
+
+                this.error.set(
+                    err.error?.message ??
+                    "No se pudo registrar al usuario"
+                );
+            }
+        });
+    }
+
+    verifyEmail(token: string): Observable<MessageResponse> {
+
+        return this.http.post<MessageResponse>(
+            this.apiVerifyEmailUrl,
+            { token }
+        );
+    }
+
+    resendVerification(email: string): Observable<MessageResponse> {
+
+        return this.http.post<MessageResponse>(
+            this.apiResendVerificationUrl,
+            { email }
+        );
     }
 
     deleteMyAccount() {
-      this.http.delete<void>('api/v1/users/me').subscribe({
-          next: () => {
-              this.userService.user.set(null);
-              this.error.set(null);
-              this.logout();
-          },
-          error: () => {
-              this.error.set('No se pudo eliminar la cuenta');
-          }
-      });
+        this.http.delete<void>('api/v1/users/me').subscribe({
+            next: () => {
+                this.userService.user.set(null);
+                this.error.set(null);
+                this.logout();
+            },
+            error: () => {
+                this.error.set('No se pudo eliminar la cuenta');
+            }
+        });
     }
 
-    logout(){
+    logout() {
         this.removeUserFromStorage();
         this.tokenService.removeToken();
         this.isUserLogged.set(false);
+        sessionStorage.clear();
         this.router.navigateByUrl('');
+        
     }
 
     public getLoggedUser() {
@@ -110,25 +182,56 @@ export class AuthService {
         sessionStorage.setItem('loggedUser', JSON.stringify(loggedUser))
     }
 
-    private removeUserFromStorage(){
+    private removeUserFromStorage() {
         sessionStorage.removeItem('loggedUser');
     }
 
 
     private logUser(token: string) {
-        let decodedToken = this.tokenService.decodeToken(token);
-        if (decodedToken != null) {
-            let loggedUser: LoggedUser = {
-                email: decodedToken.sub,
-                role: decodedToken.authorities[0]
-            }
-            this.setUserIntoStorage(loggedUser);
-            this.loggedUser.set(this.getUserFromStorage());
-            this.isUserLogged.set(true);
+
+    let decodedToken = this.tokenService.decodeToken(token);
+
+    if (decodedToken != null) {
+
+        let loggedUser: LoggedUser = {
+            email: decodedToken.sub,
+            role: decodedToken.authorities[0]
+        };
+
+        this.setUserIntoStorage(loggedUser);
+        this.loggedUser.set(this.getUserFromStorage());
+        this.isUserLogged.set(true);
+
+        if (loggedUser.role !== 'ROLE_ADMINISTRATOR') {
             this.userService.getMyProfile();
         }
     }
+}
 
+    forgotPassword(email: string): Observable<MessageResponse> {
 
+        return this.http.post<MessageResponse>(
+            this.apiForgotPasswordUrl,
+            { email }
+        );
+    }
 
+    validateResetToken(token: string): Observable<MessageResponse> {
+
+        return this.http.post<MessageResponse>(
+            this.apiValidateResetTokenUrl,
+            { token }
+        );
+    }
+
+    resetPassword(
+        token: string,
+        newPassword: string
+    ): Observable<MessageResponse> {
+
+        return this.http.post<MessageResponse>(
+            this.apiResetPasswordUrl,
+            { token, newPassword }
+        );
+    }
 }

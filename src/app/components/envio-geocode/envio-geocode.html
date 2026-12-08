@@ -1,0 +1,28 @@
+  <div>
+  <form class="formulario">
+    <div class="grupo-form">
+  <input [formControl]="searchControl" placeholder="Ingresar dirección..." />
+    </div>
+    <div class="grupo-form">
+    <ul>
+      @for (place of results; track place.place_id) {
+        <li (click)="selectPlace(place)" style="cursor: pointer;" >
+            {{place.address?.road || place.address?.pedestrian || place.address?.footway}} {{place.address?.house_number}} 
+            ,
+            {{place.address?.city || place.address?.town || place.address?.village || place.address?.municipality }}
+            ,
+            {{place.address?.state}}
+            ,
+            {{place.address?.country}}
+            
+          
+        </li>
+      }
+    </ul>
+    </div>
+    <br>
+    <br>
+    <br>
+  </form>
+</div>
+

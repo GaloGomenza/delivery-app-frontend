@@ -192,13 +192,6 @@
   box-shadow: 6px 6px 0px var(--tinta-oscura);
 }
 
-.subtitulo-modal {
-  margin: 0.25rem 0 1rem;
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: var(--texto-secundario);
-}
-
 .selector-estrellas {
   margin-bottom: 1rem;
 }

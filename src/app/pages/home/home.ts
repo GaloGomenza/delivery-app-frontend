@@ -5,6 +5,8 @@ import { StoreService } from '../../services/store-service';
 import { PaymentService } from '../../services/payment-service';
 import { PageQuery, StoreSortBy } from '../../models/Pagination';
 import { Store } from '../../models/Store';
+import { DeliveryAddressService } from '../../services/delivery-address-service';
+
 
 @Component({
   selector: 'app-home',
@@ -14,6 +16,7 @@ import { Store } from '../../models/Store';
 })
 export class Home implements OnInit {
   authService = inject(AuthService);
+  deliveryAddressService = inject(DeliveryAddressService);
   private storeService = inject(StoreService);
   private paymentService = inject(PaymentService);
   private router = inject(Router);

@@ -34,7 +34,7 @@ export class ProductForm implements OnInit {
         Validators.pattern(/^\d+(\.\d{1,2})?$/),
       ],
     ],
-    description: ['', [Validators.required, Validators.maxLength(50)]],
+    description: ['', [Validators.required, Validators.maxLength(200)]],
     imageURL: ['', [Validators.maxLength(250)]],
     stock: [
       null as number | null, 
@@ -88,28 +88,44 @@ export class ProductForm implements OnInit {
 }
  
   mensaje(campo: string): string | null {
-    const c = this.formulario.get(campo);
-    if (!c?.errors || !(c.touched || c.dirty)) return null;
-    const e = c.errors;
-    if (e['required']) return 'El campo es requerido';
-    if (e['minlength']) return `Debe tener al menos ${e['minlength'].requiredLength} caracteres`;
-    if (e['maxlength']) return `Debe tener como máximo ${e['maxlength'].requiredLength} caracteres`;
-    if (e['min']) return 'El precio debe ser mayor a 0';
-    if (e['max']) return 'El precio no puede superar 999999,99';
-    if (e['pattern']) return 'Usá hasta 2 decimales';
-    if (e['min']) {
-      return campo === 'stock'
-        ? 'El stock no puede ser negativo'
-        : 'El precio debe ser mayor a 0';
-    }
-    if (e['max']) return 'El precio no puede superar 999999,99';
-    if (e['pattern']) {
-      return campo === 'stock'
-        ? 'El stock debe ser un número entero'
-        : 'Usá hasta 2 decimales';
-    }
-    return 'Valor inválido';
+  const c = this.formulario.get(campo);
+
+  if (!c?.errors || !(c.touched || c.dirty)) {
+    return null;
   }
+
+  const e = c.errors;
+
+  if (e['required']) {
+    return 'El campo es requerido';
+  }
+
+  if (e['minlength']) {
+    return `Debe tener al menos ${e['minlength'].requiredLength} caracteres`;
+  }
+
+  if (e['maxlength']) {
+    return `Debe tener como máximo ${e['maxlength'].requiredLength} caracteres`;
+  }
+
+  if (e['min']) {
+    return campo === 'stock'
+      ? 'El stock no puede ser negativo'
+      : 'El precio debe ser mayor a 0';
+  }
+
+  if (e['max']) {
+    return 'El precio no puede superar 999999,99';
+  }
+
+  if (e['pattern']) {
+    return campo === 'stock'
+      ? 'El stock debe ser un número entero'
+      : 'Usá hasta 2 decimales';
+  }
+
+  return 'Valor inválido';
+}
  
   guardar(): void {
     if (this.formulario.invalid) {

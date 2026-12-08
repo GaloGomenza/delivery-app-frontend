@@ -11,6 +11,7 @@ import { ProductService } from '../../services/product-service';
 
 import { PaymentType } from '../../models/OrderEnums';
 import { CreateOrderRequest } from '../../models/CreateOrderRequest';
+import { DeliveryAddressService } from '../../services/delivery-address-service';
 
 @Component({
   selector: 'app-cart',
@@ -25,18 +26,34 @@ export class Cart implements OnInit{
   private orderService = inject(OrderService);
   private paymentService = inject(PaymentService);
   private productService = inject(ProductService);
+  private deliveryAddressService = inject(DeliveryAddressService);
   private router = inject(Router);
 
   direccion = '';
   paymentType: PaymentType | '' = '';
   private customerLatitude: number | null = null;
   private customerLongitude: number | null = null;
+  private customerAddress: string | null = null;
 
 
   enviando = false;
   error = '';
 
   ngOnInit(): void {
+   
+    const deliveryAddress = this.deliveryAddressService.getCurrentDeliveryAddress();
+      if (deliveryAddress != null){
+        this.customerLatitude = deliveryAddress.latitude;
+        this.customerLongitude = deliveryAddress.longitude;
+        this.customerAddress = deliveryAddress.address;
+
+    } else{
+       alert('Para poder continuar con la compra debes tener al menos una direccion de envio.');
+  
+    }
+
+
+    /*
     if (navigator.geolocation) {
 
     navigator.geolocation.getCurrentPosition((position) => {
@@ -50,7 +67,7 @@ export class Cart implements OnInit{
       )
     } else {
       alert('Geolocalizacion no soportada por el navegador\nPara poder realizar un pedido activa la geolocalizacion en tu navegador o dispostivo');
-    }
+    }*/
   }
 
   incrementar(productId: number): void {
@@ -106,7 +123,7 @@ export class Cart implements OnInit{
     }
 
     const request: CreateOrderRequest = {
-      customerAddress: this.direccion.trim() || undefined,
+      customerAddress: this.customerAddress || undefined,
       customerLatitude: this.customerLatitude,
       customerLongitude: this.customerLongitude,
       paymentType: this.paymentType,

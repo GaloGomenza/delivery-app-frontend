@@ -30,29 +30,31 @@ export class Register {
     }
   )
 
-  registrar(){
+  registrar() {
+
+    if (this.formulario.invalid) {
+        this.formulario.markAllAsTouched();
+        return;
+    }
+
     let registerRequest: RegisterRequest = {
-      name: this.formulario.controls['name'].value.trim(),
-      lastName: this.formulario.controls['lastName'].value.trim(),
-      email: this.formulario.controls['email'].value.trim(),
-      password: this.formulario.controls['password'].value,
-      role: 'ROLE_CONSUMER'
+        name: this.formulario.controls['name'].value.trim(),
+        lastName: this.formulario.controls['lastName'].value.trim(),
+        email: this.formulario.controls['email'].value.trim(),
+        password: this.formulario.controls['password'].value,
+        role: 'ROLE_CONSUMER'
+    };
+
+    if (this.formulario.controls['role'].value == 'MERCHANT') {
+        registerRequest.role = 'ROLE_MERCHANT';
     }
-    if(this.formulario.controls['role'].value == 'MERCHANT'){
-      registerRequest.role = 'ROLE_MERCHANT';
-    }
-    if(this.formulario.controls['role'].value == 'RIDER'){
-      registerRequest.role = 'ROLE_RIDER';
+
+    if (this.formulario.controls['role'].value == 'RIDER') {
+        registerRequest.role = 'ROLE_RIDER';
     }
 
     this.authService.register(registerRequest);
-    this.authService.error.set(null);
-
-    if(this.authService.error() == null){
-      //this.router.navigateByUrl('home');
-    }
-  }
-
+}
 
   private matchValues(controlName: string, matchingControlName: string): ValidatorFn {
 

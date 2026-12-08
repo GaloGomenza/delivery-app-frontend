@@ -33,7 +33,6 @@
     <table>
       <thead>
         <tr>
-          <th (click)="ordenar('id')">ID{{ flecha('id') }}</th>
           <th (click)="ordenar('name')">Nombre{{ flecha('name') }}</th>
           <th (click)="ordenar('address')">Dirección{{ flecha('address') }}</th>
           <th>Acciones</th>
@@ -43,7 +42,6 @@
       <tbody>
         @for (store of stores(); track store.id) {
           <tr>
-            <td>{{ store.id }}</td>
             <td>{{ store.name }}</td>
             <td>{{ store.address }}</td>
             <td class="actions">

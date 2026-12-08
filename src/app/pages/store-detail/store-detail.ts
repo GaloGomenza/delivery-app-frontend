@@ -9,6 +9,7 @@ import { Product } from '../../models/Product';
 import { CurrencyPipe } from '@angular/common';
 import { CartService } from '../../services/cart-service';
 import { StoreReviews } from '../store-reviews/store-reviews';
+import { DeliveryAddressService } from '../../services/delivery-address-service';
 
 @Component({
   selector: 'app-store-detail',
@@ -22,6 +23,7 @@ export class StoreDetail implements OnInit {
   private productService = inject(ProductService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private deliveryAddressService = inject(DeliveryAddressService);
   authService = inject(AuthService);
   cartService = inject(CartService)
 
@@ -47,28 +49,42 @@ export class StoreDetail implements OnInit {
     });
 
     if (this.esConsumidor) {
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            // 1. Si el navegador da permiso, usa las coordenadas reales
-            this.ubicacion = {
-              latitude: position.coords.latitude,
-              longitude: position.coords.longitude,
-              distance: 10000,
-            };
-            this.cargarProductos();
-          },
-          () => {
-            // 2. Fallback: si rechaza o falla el GPS, usa la provisoria y carga igual
-            this.ubicacion = Ubicacion_provisoria;
-            this.cargarProductos();
-          }
-        );
-      } else {
-        // 3. Fallback: si el navegador no soporta geolocalización, usa la provisoria
-        this.ubicacion = Ubicacion_provisoria;
+
+      const deliveryAddress = this.deliveryAddressService.getCurrentDeliveryAddress();
+      if (deliveryAddress != null) {
+        this.ubicacion = {
+          latitude: deliveryAddress.latitude,
+          longitude: deliveryAddress.longitude,
+          distance: 10000,
+        };
         this.cargarProductos();
+
+      } else {
+        alert('Para poder continuar con la compra debes tener al menos una direccion de envio.');
+        this.router.navigateByUrl('home');
       }
+      /* if (navigator.geolocation) {
+         navigator.geolocation.getCurrentPosition(
+           (position) => {
+             // 1. Si el navegador da permiso, usa las coordenadas reales
+             this.ubicacion = {
+               latitude: position.coords.latitude,
+               longitude: position.coords.longitude,
+               distance: 10000,
+             };
+             this.cargarProductos();
+           },
+           () => {
+             // 2. Fallback: si rechaza o falla el GPS, usa la provisoria y carga igual
+             this.ubicacion = Ubicacion_provisoria;
+             this.cargarProductos();
+           }
+         );
+       } else {
+         // 3. Fallback: si el navegador no soporta geolocalización, usa la provisoria
+         this.ubicacion = Ubicacion_provisoria;
+         this.cargarProductos();
+       }*/
     } else {
       this.cargarProductos();
     }
