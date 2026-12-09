@@ -4,7 +4,7 @@ import { Observable, switchMap } from 'rxjs';
 import { PageQuery, PaginationResult } from '../models/Pagination';
 import { Store } from '../models/Store';
 import { User } from '../models/User';
-import { StoreCreationRequest, StoreRequest } from '../models/Store';
+import { StoreCreationRequest, StoreRequest, StoreUpdateRequest } from '../models/Store';
 
 export interface Ubicacion {
   latitude: number;
@@ -65,7 +65,7 @@ export class StoreService {
     return this.http.post<StoreCreationRequest>(this.apiUrl, body);
 }
 
-  updateStore(store: Store): Observable<Store> {
+  updateStore(store: StoreUpdateRequest): Observable<Store> {
     return this.http.put<Store>(`${this.apiUrl}/${store.id}`, store);
   }
 

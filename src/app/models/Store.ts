@@ -32,3 +32,7 @@ export interface StoreRequest {
     latitude: number;
     longitude: number;
 }
+
+export interface StoreUpdateRequest extends StoreRequest {
+  id: number;
+}
