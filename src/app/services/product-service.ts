@@ -68,4 +68,19 @@ export class ProductService {
   deleteProduct(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
+
+  // Basic upload returning the parsed JSON response
+  uploadProductFile(file: File, idProducto: number, extraFields?: Record<string, string>): Observable<unknown> {
+    const formData = new FormData();
+    formData.append('file', file, file.name);
+
+    if (extraFields) {
+      Object.entries(extraFields).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+    }
+
+    return this.http.post(this.apiUrl + "/"+ idProducto +"/imageUpload" , formData);
+  }
+
 }
