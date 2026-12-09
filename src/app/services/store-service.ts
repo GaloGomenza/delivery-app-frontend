@@ -4,6 +4,7 @@ import { Observable, switchMap } from 'rxjs';
 import { PageQuery, PaginationResult } from '../models/Pagination';
 import { Store } from '../models/Store';
 import { User } from '../models/User';
+import { StoreCreationRequest, StoreRequest } from '../models/Store';
 
 export interface Ubicacion {
   latitude: number;
@@ -60,9 +61,9 @@ export class StoreService {
     return this.http.get<Store>(`${this.apiUrl}/${id}`);
   }
 
-  addStore(store: Store): Observable<Store> {
-    return this.http.post<Store>(this.apiUrl, store);
-  }
+  addStore(body: StoreRequest): Observable<StoreCreationRequest> {
+    return this.http.post<StoreCreationRequest>(this.apiUrl, body);
+}
 
   updateStore(store: Store): Observable<Store> {
     return this.http.put<Store>(`${this.apiUrl}/${store.id}`, store);
@@ -71,4 +72,21 @@ export class StoreService {
   deleteStore(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
+
+  getPendingCreationRequests(): Observable<StoreCreationRequest[]> {
+    return this.http.get<StoreCreationRequest[]>(
+        `${this.apiUrl}/requests/pending`
+    );
+}
+
+decideCreationRequest(
+    id: number,
+    approved: boolean
+): Observable<StoreCreationRequest> {
+
+    return this.http.patch<StoreCreationRequest>(
+        `${this.apiUrl}/requests/${id}/decision`,
+        { approved }
+    );
+}
 }
