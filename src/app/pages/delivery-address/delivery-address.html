@@ -4,6 +4,12 @@
       <h2>Mis direcciones</h2>
     </div>
 
+    @if (deliveryAddressService.error()) {
+    <p class="error-texto">
+        {{ deliveryAddressService.error() }}
+    </p>
+}
+
     <div class="lista-direcciones">
       @for (item of deliveryAddressService.deliveryAddresses(); track item.id) {
         <div class="item-direccion" [class.es-defecto]="item.isDefault">
@@ -46,14 +52,30 @@
       }
     </div>
 
-    <div class="seccion-nueva-direccion">
-      <h4>Agregar nueva dirección</h4>
+    @if ((deliveryAddressService.deliveryAddresses()?.length ?? 0) < 5) {
 
-      @if (deliveryAddressService.latitude() == null && deliveryAddressService.longitude() == null) {
-        <app-envio-geocode></app-envio-geocode>
-      } @else {
-        <app-envio-map></app-envio-map>
-      }
+    <div class="seccion-nueva-direccion">
+        <h4>Agregar nueva dirección</h4>
+
+        <p>
+            Direcciones guardadas:
+            {{ deliveryAddressService.deliveryAddresses()?.length ?? 0 }}/5
+        </p>
+
+        @if (deliveryAddressService.latitude() == null && deliveryAddressService.longitude() == null) {
+            <app-envio-geocode></app-envio-geocode>
+        } @else {
+            <app-envio-map></app-envio-map>
+        }
     </div>
+
+} @else {
+
+    <p>
+        Alcanzaste el máximo de 5 direcciones de envío.
+        Si querés agregar otra, primero tenés que eliminar alguna de las existentes.
+    </p>
+
+}
   }
 </div>
