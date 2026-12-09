@@ -89,6 +89,21 @@ export class UserService {
     deleteUser(id: number): Observable<void> {
         return this.http.delete<void>(`api/v1/users/${id}`);
     }
+
+    getPendingRiders(): Observable<User[]> {
+        return this.http.get<User[]>('api/v1/users/riders/pending');
+    }
+
+    decideRiderApproval(
+        id: number,
+        approved: boolean
+    ): Observable<User> {
+
+        return this.http.patch<User>(
+            `api/v1/users/riders/${id}/decision`,
+            { approved }
+        );
+    }
 }
 
 
