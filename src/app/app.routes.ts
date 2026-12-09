@@ -28,6 +28,7 @@ import { AdminUserList } from './pages/admin/admin-user-list/admin-user-list';
 import { AdminStoreList } from './pages/admin/admin-store-list/admin-store-list';
 import { AdminProductList } from './pages/admin/admin-product-list/admin-product-list';
 import { roleAdministratorGuardFn } from './auth/guards/role-administrator.guard.fn';
+import { AdminApprovalList } from './pages/admin/admin-approval-list/admin-approval-list';
 
 export const routes: Routes = [
     {
@@ -182,6 +183,12 @@ export const routes: Routes = [
         path: 'admin/products',
         component: AdminProductList,
         title: 'Administrar productos',
+        canActivate: [roleAdministratorGuardFn]
+    },
+    {
+        path: 'admin/approvals',
+        component: AdminApprovalList,
+        title: 'Solicitudes de aprobación',
         canActivate: [roleAdministratorGuardFn]
     },
 
