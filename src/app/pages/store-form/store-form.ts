@@ -3,7 +3,7 @@ import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { StoreService } from '../../services/store-service';
-import { Store } from '../../models/Store';
+import { Store, StoreUpdateRequest } from '../../models/Store';
 import { Icon, LeafletMap, Marker, TileLayer } from 'leaflet';
 
 @Component({
@@ -149,34 +149,65 @@ export class StoreForm implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onSubmit() {
-    if (this.formStore.invalid || this.latitude == null || this.longitude == null) return;
+
+    if (
+        this.formStore.invalid ||
+        this.latitude == null ||
+        this.longitude == null
+    ) {
+        this.formStore.markAllAsTouched();
+        return;
+    }
+
+    const storeData = {
+        name: this.formStore.controls['name'].value.trim(),
+        address: this.formStore.controls['address'].value.trim(),
+        latitude: this.latitude,
+        longitude: this.longitude
+    };
 
     if (this.id) {
-      const storeData: Store = {
-        id: this.id,
-        ... this.formStore.value,
-        latitude: this.latitude,
-        longitude: this.longitude
-      };
-      this.service.updateStore(storeData).subscribe({
-        next: () => this.router.navigate(['/store/list']),
-        error: (e) => { console.log(e) }
-      })
-      alert("Comercio actualizado")
+
+        const updatedStore: StoreUpdateRequest = {
+            id: this.id,
+            ...storeData
+        };
+
+        this.service.updateStore(updatedStore).subscribe({
+            next: () => {
+                alert('Comercio actualizado correctamente.');
+                this.router.navigate(['/store/list']);
+            },
+            error: err => {
+                console.error(err);
+                alert(
+                    err.error?.message ??
+                    'No se pudo actualizar el comercio.'
+                );
+            }
+        });
+
     } else {
-      const storeData: Store = {
-        ... this.formStore.value,
-        latitude: this.latitude,
-        longitude: this.longitude
-      }
-      this.service.addStore(storeData).subscribe({
-        next: () => this.router.navigate(['/store/list']),
-        error: (e) => { console.log(e) }
-      })
-      alert("Comercio creado")
+
+        this.service.addStore(storeData).subscribe({
+            next: () => {
+                alert(
+                    'Tu solicitud de creación de comercio fue enviada. ' +
+                    'Un administrador deberá aprobarla. Recibirás un correo con el resultado.'
+                );
+
+                this.router.navigate(['/home']);
+            },
+            error: err => {
+                console.error(err);
+                alert(
+                    err.error?.message ??
+                    'No se pudo enviar la solicitud.'
+                );
+            }
+        });
     }
-    this.formStore.reset()
-  }
+}
 
   ngOnDestroy(): void {
     this.map?.remove();
