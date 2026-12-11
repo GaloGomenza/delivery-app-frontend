@@ -78,7 +78,7 @@
     </div>
 
     <div id="mapOrder">
-            Cargando mapa...
+      Cargando mapa...
     </div>
 
     <div class="productos">
@@ -94,11 +94,114 @@
       </ul>
     </div>
 
+    @if (mensajeReclamo()) {
+      <p class="mensaje-exito">{{ mensajeReclamo() }}</p>
+    }
+
     <div class="acciones-footer">
+      @if (
+        authService.loggedUser()?.role === 'ROLE_CONSUMER' &&
+        (order.status === 'COMPLETED' || order.status === 'CANCELLED')
+      ) {
+        @if (!order.hasComplaint) {
+          <button
+            type="button"
+            class="btn-ayuda"
+            (click)="abrirModalReclamo()"
+          >
+            Necesito ayuda
+          </button>
+        } @else {
+          <span
+            class="badge-reclamo"
+            [class.resuelto]="order.complaintStatus === 'RESOLVED'"
+          >
+            {{ order.complaintStatus === 'RESOLVED' ? 'Reclamo resuelto ✓' : 'Ayuda solicitada' }}
+          </span>
+        }
+      }
+
       <a [routerLink]="getRutaVolver()" class="btn-volver">
         Volver
       </a>
     </div>
+
+    <!-- Modal para solicitar ayuda / reclamo -->
+    @if (modalReclamoAbierto()) {
+      <div class="modal-backdrop" (click)="cerrarModalReclamo()">
+        <div class="modal-reclamo" (click)="$event.stopPropagation()">
+          <h3>Necesito ayuda</h3>
+
+          <div class="resumen-orden-modal">
+            <span><strong>Pedido #{{ order.id }}</strong> · {{ order.storeName }}</span>
+            <span>
+              Estado: <strong>{{ order.status === 'CANCELLED' ? 'Cancelado' : 'Completado' }}</strong> ·
+              Total: <strong>${{ order.total }}</strong>
+            </span>
+          </div>
+
+          <div class="campo-reclamo">
+            <label for="motivoReclamoDetalle">¿Cuál fue el problema?</label>
+            <select
+              id="motivoReclamoDetalle"
+              [ngModel]="complaintReason()"
+              (ngModelChange)="complaintReason.set($event)"
+            >
+              @for (item of complaintReasons; track item.value) {
+                <option [value]="item.value">{{ item.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="campo-reclamo">
+            <label for="emailContactoDetalle">Correo donde querés recibir la respuesta:</label>
+            <input
+              id="emailContactoDetalle"
+              type="email"
+              maxlength="100"
+              placeholder="tu-correo@ejemplo.com"
+              [ngModel]="complaintEmail()"
+              (ngModelChange)="complaintEmail.set($event)"
+            />
+          </div>
+
+          <div class="campo-reclamo">
+            <label for="detalleReclamoDetalle">Contanos qué pasó:</label>
+            <textarea
+              id="detalleReclamoDetalle"
+              rows="4"
+              maxlength="500"
+              placeholder="Describí el inconveniente con tu pedido..."
+              [ngModel]="complaintDescription()"
+              (ngModelChange)="complaintDescription.set($event)"
+            ></textarea>
+            <span class="contador-caracteres">{{ complaintDescription().length }}/500</span>
+          </div>
+
+          @if (errorReclamo()) {
+            <p class="error">{{ errorReclamo() }}</p>
+          }
+
+          <div class="modal-acciones">
+            <button type="button" class="btn-cancelar" (click)="cerrarModalReclamo()">
+              Cancelar
+            </button>
+            <button
+              type="button"
+              class="btn-enviar-reclamo"
+              [disabled]="
+                enviandoReclamo() ||
+                !complaintDescription().trim() ||
+                !esEmailValido(complaintEmail())
+              "
+              (click)="enviarReclamo()"
+            >
+              {{ enviandoReclamo() ? 'Enviando...' : 'Enviar solicitud' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   } @else if (orderService.error() == '') {
     <p>Cargando estado del pedido...</p>
   }

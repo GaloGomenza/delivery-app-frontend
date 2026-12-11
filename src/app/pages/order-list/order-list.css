@@ -330,3 +330,103 @@
   transform: translate(-1px, -1px);
   box-shadow: 2px 2px 0px var(--tinta-oscura);
 }
+
+/* Botón y badge de Necesito ayuda / Reclamo */
+.btn-ayuda {
+  padding: 0.55rem 1.05rem;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--terracota-error);
+  background-color: #FFF5F6;
+  border: var(--borde-fino);
+  border-radius: var(--radio-pill);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-ayuda:hover {
+  background-color: var(--terracota-error);
+  color: #FFFFFF;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px var(--tinta-oscura);
+}
+
+.badge-reclamo {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #8A4B08;
+  background-color: #FFF3D6;
+  border: 1.2px solid #D9822B;
+  border-radius: var(--radio-pill);
+}
+
+.badge-reclamo.resuelto {
+  color: #1F6E3D;
+  background-color: #E7F6EC;
+  border-color: #1F6E3D;
+}
+
+/* Elementos internos del modal de ayuda */
+.resumen-orden-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.95rem;
+  font-size: 0.85rem;
+  color: var(--tinta-oscura);
+  background-color: var(--bg-crema);
+  border: 1.2px solid var(--tinta-oscura);
+  border-radius: var(--radio-input);
+}
+
+.campo-comentario select,
+.campo-comentario input {
+  padding: 0.62rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--tinta-oscura);
+  background-color: #FFFFFF;
+  border: var(--borde-fino);
+  border-radius: var(--radio-input);
+}
+
+.campo-comentario select:focus,
+.campo-comentario input:focus {
+  outline: none;
+  border-color: var(--azul-denim);
+  box-shadow: 3px 3px 0px var(--teal-acento);
+}
+
+.contador-caracteres {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--texto-secundario);
+}
+
+.btn-enviar-reclamo {
+  padding: 0.55rem 1.15rem;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  background-color: var(--azul-denim);
+  border: var(--borde-fino);
+  border-radius: var(--radio-pill);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+}
+
+.btn-enviar-reclamo:hover:not(:disabled) {
+  background-color: var(--azul-denim-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0px var(--tinta-oscura);
+}
+
+.btn-enviar-reclamo:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

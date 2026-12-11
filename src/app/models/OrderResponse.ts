@@ -29,4 +29,7 @@ export interface OrderResponse {
   storeAddress: string;
   reviewed?: boolean;
   lastUpdate?: string | null;
+
+  hasComplaint?: boolean;
+  complaintStatus?: 'OPEN' | 'RESOLVED' | null;
 }
