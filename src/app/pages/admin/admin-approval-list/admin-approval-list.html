@@ -1,0 +1,119 @@
+
+<section class="contenedor">
+
+    <div class="encabezado">
+        <h2>Solicitudes de aprobación</h2>
+        <a routerLink="/home">Volver al inicio</a>
+    </div>
+
+    @if (error()) {
+        <p class="error-texto">{{ error() }}</p>
+    }
+
+    @if (mensaje()) {
+        <p>{{ mensaje() }}</p>
+    }
+
+    <h3>Solicitudes de repartidores</h3>
+
+    @if (riders().length === 0) {
+        <p>No hay solicitudes pendientes de repartidores.</p>
+    } @else {
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>Email</th>
+                    <th>Correo verificado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @for (rider of riders(); track rider.id) {
+                    <tr>
+                        <td>{{ rider.id }}</td>
+                        <td>{{ rider.name }}</td>
+                        <td>{{ rider.lastName }}</td>
+                        <td>{{ rider.email }}</td>
+                        <td>{{ rider.emailVerified ? 'Sí' : 'No' }}</td>
+                        <td>
+                            <button
+                                type="button"
+                                (click)="decidirRepartidor(rider, true)"
+                                [disabled]="processing() !== null">
+                                Aprobar
+                            </button>
+
+                            <button
+                                type="button"
+                                (click)="decidirRepartidor(rider, false)"
+                                [disabled]="processing() !== null">
+                                Rechazar
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <h3>Solicitudes de creación de comercios</h3>
+
+    @if (storeRequests().length === 0) {
+        <p>No hay solicitudes pendientes de comercios.</p>
+    } @else {
+        <table>
+            <thead>
+                <tr>
+                    <th>ID solicitud</th>
+                    <th>Comercio</th>
+                    <th>Dirección</th>
+                    <th>Propietario</th>
+                    <th>Email</th>
+                    <th>Latitud</th>
+                    <th>Longitud</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @for (request of storeRequests(); track request.id) {
+                    <tr>
+                        <td>{{ request.id }}</td>
+                        <td>{{ request.name }}</td>
+                        <td>{{ request.address }}</td>
+                        <td>{{ request.ownerName }} {{ request.ownerLastName }}</td>
+                        <td>{{ request.ownerEmail }}</td>
+                        <td>{{ request.latitude }}</td>
+                        <td>{{ request.longitude }}</td>
+                        <td>{{ request.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                        <td>
+                            <button
+                                type="button"
+                                (click)="decidirComercio(request, true)"
+                                [disabled]="processing() !== null">
+                                Aprobar
+                            </button>
+
+                            <button
+                                type="button"
+                                (click)="decidirComercio(request, false)"
+                                [disabled]="processing() !== null">
+                                Rechazar
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    @if (loading()) {
+        <p>Cargando solicitudes...</p>
+    }
+
+</section>

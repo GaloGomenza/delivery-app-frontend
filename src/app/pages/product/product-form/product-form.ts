@@ -22,6 +22,8 @@ export class ProductForm implements OnInit {
   id = signal<number | null>(null);
   guardando = signal(false);
   error = signal<string | null>(null);
+
+  private archivoSeleccionado: File | null = null;
  
   formulario = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(40)]],
@@ -151,7 +153,10 @@ export class ProductForm implements OnInit {
       : this.productService.createProduct(body);
  
     request.subscribe({
-      next: () => this.router.navigate(['/store', this.storeId, 'products']),
+      next: (product) => {
+        this.subirImagen(product.id);
+        this.router.navigate(['/store', this.storeId, 'products']);
+      },
       error: (err) => {
         console.log(err);
         this.guardando.set(false);
@@ -163,4 +168,28 @@ export class ProductForm implements OnInit {
       },
     });
   }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.archivoSeleccionado = input.files?.[0] ?? null;
+  }
+
+  subirImagen(idProducto: number): void {
+    if (!this.archivoSeleccionado) {
+      console.warn('No se seleccionó ningún archivo');
+      return;
+    }
+
+    this.productService.uploadProductFile(this.archivoSeleccionado, idProducto).subscribe({
+      next: (res) => {
+          this.archivoSeleccionado = null;
+      },
+      error: (err) => {
+        console.error('Error al subir la imagen:', err);
+      }
+    });
+  }
+
+
+
 }

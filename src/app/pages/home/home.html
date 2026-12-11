@@ -1,110 +1,99 @@
 <div class="contenedor">
   @if (authService.loggedUser()?.role == 'ROLE_CONSUMER') {
-    <h3>Cuenta Consumidor</h3>
+  <h3>Cuenta Consumidor</h3>
 
-    <div class="bloque-direcciones">
-      <div class="direcciones-header">
-        <span class="direcciones-titulo">Mis direcciones de envío</span>
-        <a [routerLink]="['/myAddresses']" class="btn-gestionar-direcciones">
-          {{ (deliveryAddressService.deliveryAddresses()?.length ?? 0) > 0
-            ? 'Gestionar direcciones'
-            : '+ Agregar dirección' }}
-        </a>
+  <div class="bloque-direcciones">
+    <div class="direcciones-header">
+      <span class="direcciones-titulo">Mis direcciones de envío</span>
+      <a [routerLink]="['/myAddresses']" class="btn-gestionar-direcciones">
+        {{ (deliveryAddressService.deliveryAddresses()?.length ?? 0) > 0
+        ? 'Gestionar direcciones'
+        : '+ Agregar dirección' }}
+      </a>
+    </div>
+
+    @if (deliveryAddressService.deliveryAddresses(); as direcciones) {
+    @if (direcciones.length > 0) {
+    <div class="direcciones-resumen">
+      @for (dir of direcciones; track dir.id) {
+      <div class="direccion-chip" [class.activa]="deliveryAddressService.activeAddress()?.id === dir.id">
+        <span class="direccion-chip-texto">{{ dir.address }}</span>
+
+        <div class="direccion-chip-badges">
+          @if (dir.isDefault) {
+          <span class="badge-mini defecto">Por defecto</span>
+          }
+          @if (
+          deliveryAddressService.activeAddress()?.id === dir.id &&
+          !dir.isDefault
+          ) {
+          <span class="badge-mini actual">En uso</span>
+          }
+        </div>
       </div>
-
-      @if (deliveryAddressService.deliveryAddresses(); as direcciones) {
-        @if (direcciones.length > 0) {
-          <div class="direcciones-resumen">
-            @for (dir of direcciones; track dir.id) {
-              <div
-                class="direccion-chip"
-                [class.activa]="deliveryAddressService.activeAddress()?.id === dir.id"
-              >
-                <span class="direccion-chip-texto">{{ dir.address }}</span>
-
-                <div class="direccion-chip-badges">
-                  @if (dir.isDefault) {
-                    <span class="badge-mini defecto">Por defecto</span>
-                  }
-                  @if (
-                    deliveryAddressService.activeAddress()?.id === dir.id &&
-                    !dir.isDefault
-                  ) {
-                    <span class="badge-mini actual">En uso</span>
-                  }
-                </div>
-              </div>
-            }
-          </div>
-        } @else {
-          <p class="sin-direcciones-home">
-            Todavía no tenés direcciones guardadas. Agregá una para hacer tus pedidos.
-          </p>
-        }
       }
     </div>
-
-    <p>
-      <a [routerLink]="['/store/list']">Buscar Comercios</a>
+    } @else {
+    <p class="sin-direcciones-home">
+      Todavía no tenés direcciones guardadas. Agregá una para hacer tus pedidos.
     </p>
+    }
+    }
+  </div>
 
-    <p>
-      <a [routerLink]="['/consumer/products']">Ver todos los productos</a>
-    </p>
+  <p>
+    <a [routerLink]="['/store/list']">Buscar Comercios</a>
+  </p>
 
-    <p>
-      <a [routerLink]="['/orders/my-orders']">Ver mis Pedidos</a>
-    </p>
+  <p>
+    <a [routerLink]="['/consumer/products']">Ver todos los productos</a>
+  </p>
+
+  <p>
+    <a [routerLink]="['/orders/my-orders']">Ver mis Pedidos</a>
+  </p>
   } @else if (authService.loggedUser()?.role == 'ROLE_MERCHANT') {
-    <h3>Cuenta Comerciante</h3>
+  <h3>Cuenta Comerciante</h3>
 
-    <p class="administrar-comercios">
-      <a [routerLink]="['/store/list']">Administrar mis comercios</a>
-    </p>
+  <p class="administrar-comercios">
+    <a [routerLink]="['/store/list']">Administrar mis comercios</a>
+  </p>
 
-    <div class="pedidos-comercio">
-      <button type="button" (click)="onNavigate(navSelect.value)" [disabled]="stores().length === 0">
-        Ver pedidos
-      </button>
+  <div class="pedidos-comercio">
+    <button type="button" (click)="onNavigate(navSelect.value)" [disabled]="stores().length === 0">
+      Ver pedidos
+    </button>
 
-      <select #navSelect [disabled]="stores().length === 0">
-        @for (store of stores(); track store.id) {
-          <option [value]="store.id">{{ store.name }}</option>
-        }
-      </select>
-    </div>
+    <select #navSelect [disabled]="stores().length === 0">
+      @for (store of stores(); track store.id) {
+      <option [value]="store.id">{{ store.name }}</option>
+      }
+    </select>
+  </div>
   } @else if (authService.loggedUser()?.role == 'ROLE_RIDER') {
-    <h3>Cuenta Repartidor</h3>
+  <h3>Cuenta Repartidor</h3>
 
-    <p><a [routerLink]="['/orders/unassigned']">Ver Pedidos sin Asignar</a></p>
+  <p><a [routerLink]="['/orders/unassigned']">Ver Pedidos sin Asignar</a></p>
 
-    <p><a [routerLink]="['/orders/my-orders']">Ver mis Pedidos</a></p>
+  <p><a [routerLink]="['/orders/my-orders']">Ver mis Pedidos</a></p>
   } @else if (authService.loggedUser()?.role == 'ROLE_ADMINISTRATOR') {
-    <h3>Cuenta Administrador</h3>
+  <h3>Cuenta Administrador</h3>
 
-    @if (mercadoPagoEstado() != null) {
-      <div class="mercado-pago">
-        <span class="mercado-pago-titulo">Mercado Pago</span>
+  @if (mercadoPagoEstado() != null) {
+  <div class="mercado-pago">
+    <span class="mercado-pago-titulo">Mercado Pago</span>
 
-        @if (mercadoPagoEstado() == 'conectado') {
-          <span class="mercado-pago-estado conectado">Conectado</span>
-        } @else {
-          <span class="mercado-pago-estado error">No conectado</span>
-        }
-
-        @if (mercadoPagoDetalle() != '') {
-          <span class="mercado-pago-detalle">{{ mercadoPagoDetalle() }}</span>
-        }
-      </div>
+    @if (mercadoPagoEstado() == 'conectado') {
+    <span class="mercado-pago-estado conectado">Conectado</span>
+    } @else {
+    <span class="mercado-pago-estado error">No conectado</span>
     }
 
-    <p>
-      <a [routerLink]="['/admin/users']">Ver todos los usuarios</a>
-    </p>
-
-    <p>
-      <a [routerLink]="['/admin/stores']">Ver todos los comercios</a>
-    </p>
+    @if (mercadoPagoDetalle() != '') {
+    <span class="mercado-pago-detalle">{{ mercadoPagoDetalle() }}</span>
+    }
+  </div>
+  }
 
     <p>
       <a [routerLink]="['/admin/products']">Ver todos los productos</a>
@@ -113,5 +102,18 @@
     <p>
       <a [routerLink]="['/admin/complaints']">Ver reclamos y ayuda</a>
     </p>
+  <p>
+    <a [routerLink]="['/admin/approvals']">
+      Ver solicitudes pendientes de aprobación
+    </a>
+  </p>
+  
+  <p>
+    <a [routerLink]="['/admin/users']">Ver todos los usuarios</a>
+  </p>
+
+  <p>
+    <a [routerLink]="['/admin/stores']">Ver todos los comercios</a>
+  </p>
   }
 </div>

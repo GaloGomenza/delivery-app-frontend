@@ -102,12 +102,6 @@ export class EnvioMap implements AfterViewInit, OnDestroy{
       isDefault: isDefault
     }
     this.deliveryAddressService.createDeliveryAddress(deliveryAddress);
-    this.deliveryAddressService.setCurrentDeliveryAddress(deliveryAddress);
-    //console.log(addressFinal);
-    //console.log('Lat: ' + this.deliveryAddressService.latitude() + ', Lgn: ' + this.deliveryAddressService.longitude());
-    this.deliveryAddressService.address.set(null);
-    this.deliveryAddressService.latitude.set(null);
-    this.deliveryAddressService.longitude.set(null);
   
   }
 

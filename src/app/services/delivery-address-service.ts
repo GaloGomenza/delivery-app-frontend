@@ -46,6 +46,7 @@ export class DeliveryAddressService {
   getDeliveryAddresses(): void {
     this.http.get<DeliveryAddress[]>(this.apiUrl).subscribe({
       next: (data) => {
+        this.error.set(null);
         this.deliveryAddresses.set(data);
 
         if (data.length === 0) {
@@ -72,18 +73,31 @@ export class DeliveryAddressService {
   }
 
   createDeliveryAddress(body: DeliveryAddress): void {
+
+    this.error.set(null);
+
     this.http.post<DeliveryAddress>(this.apiUrl, body).subscribe({
-      next: () => {
-        this.address.set(null);
-        this.latitude.set(null);
-        this.longitude.set(null);
-        this.getDeliveryAddresses();
-      },
-      error: () => {
-        console.log('error creating delivery address');
-      },
+
+        next: (created) => {
+
+            this.setCurrentDeliveryAddress(created);
+
+            this.address.set(null);
+            this.latitude.set(null);
+            this.longitude.set(null);
+
+            this.getDeliveryAddresses();
+        },
+
+        error: (err) => {
+
+            this.error.set(
+                err.error?.message ??
+                'No se pudo guardar la dirección.'
+            );
+        }
     });
-  }
+}
 
   deleteDeliveryAddress(id: number): void {
     this.http.delete<void>(`${this.apiUrl}/${id}`).subscribe({

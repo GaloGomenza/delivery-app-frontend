@@ -39,9 +39,9 @@
     </div>
 
     <div class="grupo-form">
-      <label for="imageURL">URL de la imagen (opcional)</label>
-      <input id="imageURL" type="text" formControlName="imageURL" maxlength="250">
-      @if (mensaje('imageURL'); as m) { <p class="error-texto">{{ m }}</p> }
+      <label for="imageURL">Imagen (opcional)</label>
+      <input #fileInput id="fileUpload" type="file" accept=".pdf,.png,.jpg,.jpeg" (change)="onFileSelected($event)"/>
+      <input readonly id="imageURL" type="text" formControlName="imageURL" maxlength="250">
     </div>
 
     @if (error()) {

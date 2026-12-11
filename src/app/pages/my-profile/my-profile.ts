@@ -10,7 +10,7 @@ import { UserUpdateRequest } from '../../models/User';
   styleUrl: './my-profile.css',
   templateUrl: './my-profile.html',
 })
-export class MyProfile implements OnInit{
+export class MyProfile implements OnInit {
   userService = inject(UserService);
   authService = inject(AuthService);
 
@@ -31,16 +31,17 @@ export class MyProfile implements OnInit{
   deleting = false;
   guardando = signal(false);
   error = signal('');
+  deleteError = signal<string | null>(null);
+  deletingAccount = signal(false);
 
   ngOnInit(): void {
     this.userService.getMyProfile();
   }
 
-  getRole(): string{
-    let role:string = 'Error al encontrar el rol';
+  getRole(): string {
+    let role: string = 'Error al encontrar el rol';
 
-    switch (this.authService.loggedUser()?.role)
-    {
+    switch (this.authService.loggedUser()?.role) {
       case 'ROLE_CONSUMER':
         role = 'Consumidor';
         break;
@@ -55,8 +56,7 @@ export class MyProfile implements OnInit{
     return role;
   }
 
-  mensaje(campo: string): string | null
-  {
+  mensaje(campo: string): string | null {
     const control = this.formulario.get(campo);
 
     if (control == null || control.errors == null || !(control.touched || control.dirty))
@@ -73,10 +73,8 @@ export class MyProfile implements OnInit{
     if (errors['maxlength'])
       return `Debe tener como máximo ${errors['maxlength'].requiredLength} caracteres`;
 
-    if (errors['pattern'])
-    {
-      switch (campo)
-      {
+    if (errors['pattern']) {
+      switch (campo) {
         case 'password':
           return 'La contraseña debe tener:\n- al menos una letra minúscula\n- al menos una letra mayúscula\n- al menos un número\n- símbolos válidos: @ . _ - ! +';
         default:
@@ -90,24 +88,20 @@ export class MyProfile implements OnInit{
     return 'Valor inválido';
   }
 
-  editar():void
-  {
+  editar(): void {
     this.error.set('');
     this.cargarFormulario();
     this.editing = true;
   }
 
-  cancelar():void
-  {
+  cancelar(): void {
     this.error.set('');
     this.cargarFormulario();
     this.editing = false;
   }
 
-  guardar():void
-  {
-    if (this.formulario.invalid)
-    {
+  guardar(): void {
+    if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
       return;
     }
@@ -120,8 +114,7 @@ export class MyProfile implements OnInit{
       lastName: valores.lastName.trim()
     };
 
-    if (password != '')
-    {
+    if (password != '') {
       body.password = password;
     }
 
@@ -143,16 +136,14 @@ export class MyProfile implements OnInit{
     );
   }
 
-  private cargarFormulario():void
-  {
+  private cargarFormulario(): void {
     this.formulario.controls.name.setValue(this.userService.user()?.name ?? '');
     this.formulario.controls.lastName.setValue(this.userService.user()?.lastName ?? '');
     this.formulario.controls.password.setValue('');
     this.formulario.controls.confirmPassword.setValue('');
   }
 
-  private matchValues(controlName: string, matchingControlName: string): ValidatorFn
-  {
+  private matchValues(controlName: string, matchingControlName: string): ValidatorFn {
     return (group: AbstractControl): ValidationErrors | null => {
       const control = group.get(controlName);
       const matchingControl = group.get(matchingControlName);
@@ -171,20 +162,43 @@ export class MyProfile implements OnInit{
     };
   }
 
-  alertDelete():void
-  {
+  alertDelete(): void {
+    this.deleteError.set(null);
     this.deleting = true;
   }
 
-  deleteAccount():void
-  {
-    this.deleting = false;
+  deleteAccount(): void {
 
-    this.authService.deleteMyAccount();
+    if (this.deletingAccount()) return;
+
+    this.deleteError.set(null);
+    this.deletingAccount.set(true);
+
+    this.authService.deleteMyAccount().subscribe({
+
+      next: () => {
+
+        this.deletingAccount.set(false);
+
+        this.userService.user.set(null);
+
+        this.authService.logout();
+      },
+
+      error: (err) => {
+
+        this.deletingAccount.set(false);
+
+        this.deleteError.set(
+          err.error?.message ??
+          'No se pudo eliminar la cuenta.'
+        );
+      }
+    });
   }
 
-  cancelDeleteAccount():void
-  {
+  cancelDeleteAccount(): void {
     this.deleting = false;
+    this.deleteError.set(null);
   }
 }
