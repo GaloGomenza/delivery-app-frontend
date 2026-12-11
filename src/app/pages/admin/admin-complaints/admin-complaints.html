@@ -1,0 +1,181 @@
+<div class="contenedor">
+  <div class="encabezado">
+    <h2>Reclamos y ayuda</h2>
+
+    <div class="controles-header">
+      <select
+        [ngModel]="statusFilter()"
+        (ngModelChange)="onFilterChange($event)"
+        class="filtro-estado"
+      >
+        <option value="">Todos los reclamos</option>
+        <option value="OPEN">Pendientes</option>
+        <option value="RESOLVED">Resueltos</option>
+      </select>
+
+      <a routerLink="/home" class="btn-volver">Volver</a>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (mensajeExito()) {
+    <p class="mensaje-exito">{{ mensajeExito() }}</p>
+  }
+
+  @if (loading()) {
+    <p>Cargando reclamos...</p>
+  } @else if (complaints().length === 0) {
+    <p class="sin-datos">No hay reclamos para mostrar con este filtro.</p>
+  } @else {
+    <div class="lista-reclamos">
+      @for (c of complaints(); track c.id) {
+        <article class="tarjeta-reclamo">
+          <div class="reclamo-header">
+            <div class="reclamo-badges">
+              <span class="badge-id">Reclamo #{{ c.id }}</span>
+              <span class="badge-motivo">{{ c.reasonLabel }}</span>
+              <span
+                class="badge-estado"
+                [class.resuelto]="c.status === 'RESOLVED'"
+              >
+                {{ c.status === 'RESOLVED' ? 'Resuelto ✓' : 'Pendiente' }}
+              </span>
+            </div>
+
+            <span class="fecha-reclamo">{{ c.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+
+          <div class="grilla-datos">
+            <div class="grupo-dato">
+              <b>Consumidor</b>
+              <span>{{ c.consumerName }} (ID #{{ c.consumerId }})</span>
+            </div>
+
+            <div class="grupo-dato">
+              <b>Email para responder</b>
+              <span>{{ c.contactEmail }}</span>
+            </div>
+
+            <div class="grupo-dato">
+              <b>Pedido asociado</b>
+              <span>Pedido #{{ c.orderId }} · {{ c.storeName }}</span>
+            </div>
+
+            <div class="grupo-dato">
+              <b>Estado y total de la orden</b>
+              <span>{{ c.orderStatus }} · ${{ c.total }} ({{ c.paymentType }})</span>
+            </div>
+          </div>
+
+          @if (c.items.length > 0) {
+            <div class="items-orden">
+              <span class="label-items">Productos del pedido:</span>
+              @for (item of c.items; track $index) {
+                <span class="chip-producto">{{ item.quantity }}x {{ item.productName }}</span>
+              }
+            </div>
+          }
+
+          <div class="mensaje-consumidor">
+            <b>Mensaje del consumidor:</b>
+            <p>{{ c.description }}</p>
+          </div>
+
+          @if (c.status === 'RESOLVED' && c.adminResponse) {
+            <div class="respuesta-admin">
+              <div class="respuesta-admin-top">
+                <b>Respuesta enviada</b>
+                @if (c.resolvedAt) {
+                  <span>{{ c.resolvedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                }
+              </div>
+              <p>{{ c.adminResponse }}</p>
+            </div>
+          } @else {
+            <div class="acciones-reclamo">
+              <button
+                type="button"
+                class="btn-responder"
+                (click)="abrirModalResponder(c)"
+              >
+                Responder por email
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+
+    <div class="paginacion">
+      <button
+        type="button"
+        (click)="irAPagina(page() - 1)"
+        [disabled]="page() === 0"
+      >
+        Anterior
+      </button>
+
+      <span>
+        Página {{ page() + 1 }} de {{ totalPages() || 1 }}
+        ({{ totalElements() }} reclamos)
+      </span>
+
+      <button
+        type="button"
+        (click)="irAPagina(page() + 1)"
+        [disabled]="page() + 1 >= totalPages()"
+      >
+        Siguiente
+      </button>
+    </div>
+  }
+
+  <!-- Modal para responder por email y cerrar reclamo -->
+  @if (reclamoAResponder(); as reclamo) {
+    <div class="modal-backdrop" (click)="cerrarModalResponder()">
+      <div class="modal-respuesta" (click)="$event.stopPropagation()">
+        <h3>Responder reclamo #{{ reclamo.id }}</h3>
+
+        <div class="resumen-modal">
+          <span><strong>Para:</strong> {{ reclamo.consumerName }} ({{ reclamo.contactEmail }})</span>
+          <span><strong>Pedido #{{ reclamo.orderId }}:</strong> {{ reclamo.storeName }} · {{ reclamo.reasonLabel }}</span>
+          <p class="cita-problema">“{{ reclamo.description }}”</p>
+        </div>
+
+        <div class="campo-respuesta">
+          <label for="textoRespuesta">Mensaje de respuesta (se enviará por correo):</label>
+          <textarea
+            id="textoRespuesta"
+            rows="5"
+            maxlength="1000"
+            placeholder="Escribí la solución o respuesta para el consumidor..."
+            [ngModel]="adminResponseText()"
+            (ngModelChange)="adminResponseText.set($event)"
+          ></textarea>
+          <span class="contador">{{ adminResponseText().length }}/1000</span>
+        </div>
+
+        @if (errorModal()) {
+          <p class="error">{{ errorModal() }}</p>
+        }
+
+        <div class="modal-acciones">
+          <button type="button" class="btn-cancelar" (click)="cerrarModalResponder()">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn-enviar"
+            [disabled]="enviandoRespuesta() || !adminResponseText().trim()"
+            (click)="enviarRespuesta()"
+          >
+            {{ enviandoRespuesta() ? 'Enviando correo...' : 'Enviar respuesta y resolver' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -2,8 +2,13 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/service/auth-service';
+import {
+  COMPLAINT_REASONS,
+  ComplaintReason,
+} from '../../models/Complaint';
 import { OrderResponse } from '../../models/OrderResponse';
 import { OrderSortBy, PageQuery } from '../../models/Pagination';
+import { ComplaintService } from '../../services/complaint-service';
 import { OrderService } from '../../services/order-service';
 import { ReviewService } from '../../services/review-service';
 
@@ -16,9 +21,11 @@ import { ReviewService } from '../../services/review-service';
 export class OrderList implements OnInit {
   private orderService = inject(OrderService);
   private reviewService = inject(ReviewService);
+  private complaintService = inject(ComplaintService);
   private authService = inject(AuthService);
 
   esConsumidor = computed(() => this.authService.loggedUser()?.role === 'ROLE_CONSUMER');
+  readonly complaintReasons = COMPLAINT_REASONS;
 
   orders = signal<OrderResponse[]>([]);
   page = signal(0);
@@ -32,6 +39,7 @@ export class OrderList implements OnInit {
   loading = signal(false);
   error = signal<string | null>(null);
 
+  // Estado del modal de reseña
   pedidoAResenar = signal<OrderResponse | null>(null);
   rating = signal(5);
   hoverRating = signal(0);
@@ -39,6 +47,14 @@ export class OrderList implements OnInit {
   enviandoResena = signal(false);
   errorResena = signal<string | null>(null);
   mensajeResena = signal<string | null>(null);
+
+  // Estado del modal de reclamo / ayuda
+  pedidoAReclamar = signal<OrderResponse | null>(null);
+  complaintReason = signal<ComplaintReason>('ORDER_NOT_DELIVERED');
+  complaintDescription = signal('');
+  complaintEmail = signal('');
+  enviandoReclamo = signal(false);
+  errorReclamo = signal<string | null>(null);
 
   ngOnInit(): void {
     this.cargar();
@@ -87,6 +103,7 @@ export class OrderList implements OnInit {
     }
   }
 
+  // --- Reseñas ---
   abrirModalResena(order: OrderResponse): void {
     this.pedidoAResenar.set(order);
     this.rating.set(5);
@@ -128,6 +145,69 @@ export class OrderList implements OnInit {
           console.log(err);
           this.enviandoResena.set(false);
           this.errorResena.set(err?.error?.message || 'No se pudo enviar la reseña');
+        },
+      });
+  }
+
+  // --- Reclamos / Necesito ayuda ---
+  abrirModalReclamo(order: OrderResponse): void {
+    this.pedidoAReclamar.set(order);
+    this.complaintReason.set(
+      order.status === 'CANCELLED' ? 'UNJUSTIFIED_CANCELLATION' : 'ORDER_NOT_DELIVERED'
+    );
+    this.complaintDescription.set('');
+    this.complaintEmail.set(this.authService.loggedUser()?.email ?? '');
+    this.errorReclamo.set(null);
+  }
+
+  cerrarModalReclamo(): void {
+    this.pedidoAReclamar.set(null);
+  }
+
+  esEmailValido(email: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  }
+
+  enviarReclamo(): void {
+    const pedido = this.pedidoAReclamar();
+    if (!pedido?.id) return;
+
+    const description = this.complaintDescription().trim();
+    const contactEmail = this.complaintEmail().trim();
+
+    if (!description || !this.esEmailValido(contactEmail)) return;
+
+    this.enviandoReclamo.set(true);
+    this.errorReclamo.set(null);
+
+    this.complaintService
+      .createComplaint(pedido.id, {
+        reason: this.complaintReason(),
+        description,
+        contactEmail,
+      })
+      .subscribe({
+        next: () => {
+          this.enviandoReclamo.set(false);
+          this.cerrarModalReclamo();
+          this.mensajeResena.set(
+            `Tu solicitud de ayuda para el pedido #${pedido.id} fue enviada. Te responderemos a ${contactEmail}.`
+          );
+
+          this.orders.update((lista) =>
+            lista.map((o) =>
+              o.id === pedido.id
+                ? { ...o, hasComplaint: true, complaintStatus: 'OPEN' }
+                : o
+            )
+          );
+        },
+        error: (err) => {
+          console.log(err);
+          this.enviandoReclamo.set(false);
+          this.errorReclamo.set(
+            err?.error?.message || 'No se pudo enviar tu solicitud de ayuda'
+          );
         },
       });
   }
