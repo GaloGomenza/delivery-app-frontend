@@ -57,7 +57,14 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "proxyConfig": "src/proxy.conf.json"
+            "proxyConfig": "src/proxy.conf.json",
+            "allowedHosts": [
+              "delivery-app-sbx1.tup.com.ar",
+              "delivery-app-sbx2.tup.com.ar",
+              "delivery-app-sbx3.tup.com.ar",
+              "delivery-app-sbx4.tup.com.ar",
+              "delivery-app.tup.com.ar"
+            ]
           },
           "configurations": {
             "production": {
