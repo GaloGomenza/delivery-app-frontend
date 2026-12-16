@@ -79,22 +79,6 @@
   } @else if (authService.loggedUser()?.role == 'ROLE_ADMINISTRATOR') {
   <h3>Cuenta Administrador</h3>
 
-  @if (mercadoPagoEstado() != null) {
-  <div class="mercado-pago">
-    <span class="mercado-pago-titulo">Mercado Pago</span>
-
-    @if (mercadoPagoEstado() == 'conectado') {
-    <span class="mercado-pago-estado conectado">Conectado</span>
-    } @else {
-    <span class="mercado-pago-estado error">No conectado</span>
-    }
-
-    @if (mercadoPagoDetalle() != '') {
-    <span class="mercado-pago-detalle">{{ mercadoPagoDetalle() }}</span>
-    }
-  </div>
-  }
-
     <p>
       <a [routerLink]="['/admin/products']">Ver todos los productos</a>
     </p>
