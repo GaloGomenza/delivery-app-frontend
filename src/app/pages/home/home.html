@@ -42,7 +42,7 @@
   </div>
 
   <p>
-    <a [routerLink]="['/store/list']">Buscar Comercios</a>
+    <a [routerLink]="['/store/list']">Buscar comercios</a>
   </p>
 
   <p>
@@ -50,7 +50,7 @@
   </p>
 
   <p>
-    <a [routerLink]="['/orders/my-orders']">Ver mis Pedidos</a>
+    <a [routerLink]="['/orders/my-orders']">Ver mis pedidos</a>
   </p>
   } @else if (authService.loggedUser()?.role == 'ROLE_MERCHANT') {
   <h3>Cuenta Comerciante</h3>
@@ -73,9 +73,9 @@
   } @else if (authService.loggedUser()?.role == 'ROLE_RIDER') {
   <h3>Cuenta Repartidor</h3>
 
-  <p><a [routerLink]="['/orders/unassigned']">Ver Pedidos sin Asignar</a></p>
+  <p><a [routerLink]="['/orders/unassigned']">Ver pedidos sin asignar</a></p>
 
-  <p><a [routerLink]="['/orders/my-orders']">Ver mis Pedidos</a></p>
+  <p><a [routerLink]="['/orders/my-orders']">Ver mis pedidos</a></p>
   } @else if (authService.loggedUser()?.role == 'ROLE_ADMINISTRATOR') {
   <h3>Cuenta Administrador</h3>
 

@@ -14,7 +14,7 @@
         </div >
 
         <div class="grupo-form">
-            <label for="address">Direccion</label>
+            <label for="address">Dirección</label>
             <input id="address" formControlName = "address" placeholder="Calle falsa 123" >
             @if (formStore.get('address')?.invalid && formStore.get('address')?.touched) {
                 <p class="error-texto">La direccion del comercio debe tener al menos 3 caracteres y un máximo de 40</p>
@@ -22,7 +22,7 @@
         </div>
 
         <div class="grupo-form">
-            <label for="address">Ubicacion</label>
+            <label for="address">Ubicación</label>
             <div id="map" class="grupo-form" >
             Cargando mapa...
             </div>
