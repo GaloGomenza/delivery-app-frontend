@@ -42,7 +42,7 @@
   </div>
 
   <p>
-    <a [routerLink]="['/store/list']">Buscar Comercios</a>
+    <a [routerLink]="['/store/list']">Buscar comercios</a>
   </p>
 
   <p>
@@ -50,7 +50,7 @@
   </p>
 
   <p>
-    <a [routerLink]="['/orders/my-orders']">Ver mis Pedidos</a>
+    <a [routerLink]="['/orders/my-orders']">Ver mis pedidos</a>
   </p>
   } @else if (authService.loggedUser()?.role == 'ROLE_MERCHANT') {
   <h3>Cuenta Comerciante</h3>
@@ -73,47 +73,34 @@
   } @else if (authService.loggedUser()?.role == 'ROLE_RIDER') {
   <h3>Cuenta Repartidor</h3>
 
-  <p><a [routerLink]="['/orders/unassigned']">Ver Pedidos sin Asignar</a></p>
+  <p><a [routerLink]="['/orders/unassigned']">Ver pedidos sin asignar</a></p>
 
-  <p><a [routerLink]="['/orders/my-orders']">Ver mis Pedidos</a></p>
+  <p><a [routerLink]="['/orders/my-orders']">Ver mis pedidos</a></p>
   } @else if (authService.loggedUser()?.role == 'ROLE_ADMINISTRATOR') {
   <h3>Cuenta Administrador</h3>
 
-  @if (mercadoPagoEstado() != null) {
-  <div class="mercado-pago">
-    <span class="mercado-pago-titulo">Mercado Pago</span>
+    <div class="menu-admin">
+  <p class="admin-boton admin-azul">
+    <a [routerLink]="['/admin/stores']">Ver comercios</a>
+  </p>
 
-    @if (mercadoPagoEstado() == 'conectado') {
-    <span class="mercado-pago-estado conectado">Conectado</span>
-    } @else {
-    <span class="mercado-pago-estado error">No conectado</span>
-    }
+  <p class="admin-boton admin-azul">
+    <a [routerLink]="['/admin/products']">Ver productos</a>
+  </p>
 
-    @if (mercadoPagoDetalle() != '') {
-    <span class="mercado-pago-detalle">{{ mercadoPagoDetalle() }}</span>
-    }
-  </div>
-  }
+  <p class="admin-boton admin-azul admin-usuarios">
+    <a [routerLink]="['/admin/users']">Ver usuarios</a>
+  </p>
 
-    <p>
-      <a [routerLink]="['/admin/products']">Ver todos los productos</a>
-    </p>
-
-    <p>
-      <a [routerLink]="['/admin/complaints']">Ver reclamos y ayuda</a>
-    </p>
-  <p>
+  <p class="admin-boton admin-claro">
     <a [routerLink]="['/admin/approvals']">
       Ver solicitudes pendientes de aprobación
     </a>
   </p>
-  
-  <p>
-    <a [routerLink]="['/admin/users']">Ver todos los usuarios</a>
-  </p>
 
-  <p>
-    <a [routerLink]="['/admin/stores']">Ver todos los comercios</a>
+  <p class="admin-boton admin-claro">
+    <a [routerLink]="['/admin/complaints']">Ver reclamos y ayuda</a>
   </p>
+</div>
   }
 </div>

@@ -4,7 +4,6 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/service/auth-service';
 import { PageQuery, StoreSortBy } from '../../models/Pagination';
 import { Store } from '../../models/Store';
-import { Ubicacion_provisoria } from '../../models/Ubicacion_Provisoria';
 import { StoreService } from '../../services/store-service';
 import { DeliveryAddressService } from '../../services/delivery-address-service';
 
@@ -58,36 +57,49 @@ export class StoreList implements OnInit {
     this.error.set(null);
 
     const query: PageQuery<StoreSortBy> = {
-      page: this.page(),
-      size: this.size(),
-      sortBy: this.sortBy(),
-      direction: this.direction(),
+        page: this.page(),
+        size: this.size(),
+        sortBy: this.sortBy(),
+        direction: this.direction(),
     };
 
     const rol = this.authService.loggedUser()?.role;
 
+    const deliveryAddress =
+        rol === 'ROLE_CONSUMER'
+            ? this.deliveryAddressService.getCurrentDeliveryAddress()
+            : null;
+
+    const location = deliveryAddress
+        ? {
+            latitude: deliveryAddress.latitude,
+            longitude: deliveryAddress.longitude,
+            distance: 10000,
+        }
+        : undefined;
+
     const request =
-      rol === 'ROLE_MERCHANT'
-        ? this.service.getMyStores(query, { name: this.search() })
-        : this.service.getStores(query, {
-            name: this.search(),
-            location: rol === 'ROLE_CONSUMER' ? Ubicacion_provisoria : undefined,
-          });
+        rol === 'ROLE_MERCHANT'
+            ? this.service.getMyStores(query, { name: this.search() })
+            : this.service.getStores(query, {
+                name: this.search(),
+                location,
+            });
 
     request.subscribe({
-      next: (res) => {
-        this.stores.set(res.content);
-        this.totalPages.set(res.totalPages);
-        this.totalElements.set(res.totalElements);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        console.log(err);
-        this.error.set('No se pudieron cargar las tiendas');
-        this.loading.set(false);
-      },
+        next: (res) => {
+            this.stores.set(res.content);
+            this.totalPages.set(res.totalPages);
+            this.totalElements.set(res.totalElements);
+            this.loading.set(false);
+        },
+        error: (err) => {
+            console.log(err);
+            this.error.set('No se pudieron cargar las tiendas');
+            this.loading.set(false);
+        },
     });
-  }
+}
 
   buscar(value: string): void {
     this.search.set(value);

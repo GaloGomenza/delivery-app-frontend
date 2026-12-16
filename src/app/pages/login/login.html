@@ -1,11 +1,11 @@
 <main>
     <div class="container">
-        <h2>Iniciar Sesión</h2>
+        <h2>Iniciar sesión</h2>
 
         <div>
             <form [formGroup]="formulario">
                 <div>
-                    <label for="email">Email</label>
+                    <label for="email">Correo electrónico</label>
                     <input type="email" formControlName="email" id="email">
                     @if (formulario.controls['email'].errors && formulario.controls['email'].touched) {
                     @if(formulario.controls['email'].hasError('required')){
@@ -28,7 +28,7 @@
                     ¿Olvidaste tu contraseña?
                 </a>
 
-                <button (click)="iniciarSesion()" [disabled]="formulario.invalid">Iniciar Sesión</button>
+                <button (click)="iniciarSesion()" [disabled]="formulario.invalid">Iniciar sesión</button>
 
             </form>
 

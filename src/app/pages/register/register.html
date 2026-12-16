@@ -11,16 +11,16 @@
                     <input type="text" formControlName="name" id="name">
                     @if (formulario.controls['name'].errors && formulario.controls['name'].touched) {
                     @if(formulario.controls['name'].hasError('required')){
-                    <p class="error-texto">El campo es requerido</p>
+                    <p class="error-texto">El campo es requerido.</p>
                     }
                     @if(formulario.controls['name'].hasError('minlength')){
-                    <p class="error-texto">El nombre debe tener al menos 2 caracteres </p>
+                    <p class="error-texto">El nombre debe tener al menos 2 caracteres. </p>
                     }
                     @if(formulario.controls['name'].hasError('maxlength')){
-                    <p class="error-texto">El nombre debe tener menos de 20 caracteres </p>
+                    <p class="error-texto">El nombre no puede superar los 20 caracteres. </p>
                     }
                     @if(formulario.controls['name'].hasError('pattern')){
-                    <p class="error-texto">El nombre solo puede contener letras</p>
+                    <p class="error-texto">El nombre solo puede contener letras. </p>
                     }
                     }
                 </div>
@@ -29,31 +29,31 @@
                     <input type="text" formControlName="lastName" id="lastName">
                     @if (formulario.controls['lastName'].errors && formulario.controls['lastName'].touched) {
                     @if(formulario.controls['lastName'].hasError('required')){
-                    <p class="error-texto">El campo es requerido</p>
+                    <p class="error-texto">El campo es requerido. </p>
                     }
                     @if(formulario.controls['lastName'].hasError('minlength')){
-                    <p class="error-texto">El nombre debe tener al menos 2 caracteres </p>
+                    <p class="error-texto">El apellido debe tener al menos 2 caracteres. </p>
                     }
                     @if(formulario.controls['lastName'].hasError('maxlength')){
-                    <p class="error-texto">El nombre debe tener menos de 30 caracteres </p>
+                    <p class="error-texto">El apellido no puede superar los 30 caracteres. </p>
                     }
                     @if(formulario.controls['lastName'].hasError('pattern')){
-                    <p class="error-texto">El nombre solo puede contener letras</p>
+                    <p class="error-texto">El apellido solo puede contener letras. </p>
                     }
                     }
                 </div>
                 <div class="grupo-form">
-                    <label for="email">Email</label>
+                    <label for="email">Correo electrónico</label>
                     <input type="email" formControlName="email" id="email">
                     @if (formulario.controls['email'].errors && formulario.controls['email'].touched) {
                     @if(formulario.controls['email'].hasError('required')){
-                    <p class="error-texto">El campo es requerido</p>
+                    <p class="error-texto">El campo es requerido. </p>
                     }
                     @if(formulario.controls['email'].hasError('maxlength')){
-                    <p class="error-texto">El nombre debe tener menos de 40 caracteres </p>
+                    <p class="error-texto">El correo electrónico no puede superar los 40 caracteres. </p>
                     }
                     @if(formulario.controls['email'].hasError('email')){
-                    <p class="error-texto">El campo no contiene un email valido</p>
+                    <p class="error-texto">El correo electrónico no es válido. </p>
                     }
                     }
                 </div>
@@ -62,13 +62,13 @@
                     <input type="password" formControlName="password" id="password">
                     @if (formulario.controls['password'].errors && formulario.controls['password'].touched) {
                     @if(formulario.controls['password'].hasError('required')){
-                    <p class="error-texto">El campo es requerido</p>
+                    <p class="error-texto">El campo es requerido. </p>
                     }
                     @if(formulario.controls['password'].hasError('minlength')){
-                    <p class="error-texto">La contraseña debe tener al menos 6 caracteres </p>
+                    <p class="error-texto">La contraseña debe tener al menos 6 caracteres. </p>
                     }
                     @if(formulario.controls['password'].hasError('maxlength')){
-                    <p class="error-texto">La contraseña debe tener menos de 20 caracteres </p>
+                    <p class="error-texto">La contraseña no puede superar los 20 caracteres. </p>
                     }
                     @if(formulario.controls['password'].hasError('pattern')){
                     <p class="error-texto">La contraseña debe tener al menos una letra minúscula, una letra mayúscula y
@@ -83,10 +83,10 @@
                     @if (formulario.controls['confirmPassword'].errors &&
                     formulario.controls['confirmPassword'].touched) {
                     @if(formulario.controls['confirmPassword'].hasError('required')){
-                    <p class="error-texto">El campo es requerido</p>
+                    <p class="error-texto">El campo es requerido. </p>
                     }
                     @if(formulario.controls['confirmPassword'].hasError('mustMatch')){
-                    <p class="error-texto">La contraseña debe coincidir</p>
+                    <p class="error-texto">Las contraseñas no coinciden. </p>
                     }
 
                     }

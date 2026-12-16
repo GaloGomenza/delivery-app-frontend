@@ -8,7 +8,8 @@ import { StoreService } from '../../../services/store-service';
 @Component({
     selector: 'app-admin-store-list',
     imports: [FormsModule, RouterLink],
-    templateUrl: './admin-store-list.html'
+    templateUrl: './admin-store-list.html',
+    styleUrl: './admin-store-list.css'
 })
 export class AdminStoreList implements OnInit {
 
