@@ -10,7 +10,8 @@ import { CommonModule } from '@angular/common';
 @Component({
     selector: 'app-admin-approval-list',
     imports: [CommonModule, RouterLink],
-    templateUrl: './admin-approval-list.html'
+    templateUrl: './admin-approval-list.html',
+    styleUrl: './admin-approval-list.css'
 })
 export class AdminApprovalList implements OnInit {
 

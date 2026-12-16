@@ -8,7 +8,8 @@ import { UserFilter, UserService } from '../../../services/user-service';
 @Component({
     selector: 'app-admin-user-list',
     imports: [FormsModule, RouterLink],
-    templateUrl: './admin-user-list.html'
+    templateUrl: './admin-user-list.html',
+    styleUrl: './admin-user-list.css'
 })
 export class AdminUserList implements OnInit {
 

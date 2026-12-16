@@ -9,7 +9,8 @@ import { ProductService } from '../../../services/product-service';
 @Component({
     selector: 'app-admin-product-list',
     imports: [FormsModule, RouterLink, CurrencyPipe],
-    templateUrl: './admin-product-list.html'
+    templateUrl: './admin-product-list.html',
+    styleUrl: './admin-product-list.css'
 })
 export class AdminProductList implements OnInit {
 
