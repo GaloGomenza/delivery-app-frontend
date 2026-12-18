@@ -86,7 +86,7 @@ export class OrderStatusPage implements OnInit, AfterViewInit, OnDestroy {
       this.orderService.getOrderById(this.orderId);
       this.updateMap();
       this.updateOrderCoords();
-    }, 5000);
+    }, 4000);
   }
 
   ngAfterViewInit(): void {
@@ -150,7 +150,7 @@ export class OrderStatusPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private initMap(latitude: number, longitude: number) {
-    this.map = new LeafletMap('mapOrder').setView([latitude, longitude], 13);
+    this.map = new LeafletMap('mapOrder').setView([latitude, longitude], 10);
 
     new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -161,15 +161,15 @@ export class OrderStatusPage implements OnInit, AfterViewInit, OnDestroy {
   private setMarkers() {
     const orderIcon = new Icon({
       iconUrl: '/assets/maps/order-marker-icon.png',
-      iconSize: [36, 41],
+      iconSize: [64, 80],
     });
     const customerIcon = new Icon({
       iconUrl: '/assets/maps/customer-marker-icon.png',
-      iconSize: [25, 41],
+      iconSize: [64, 80],
     });
     const storeIcon = new Icon({
       iconUrl: '/assets/maps/store-marker-icon.png',
-      iconSize: [25, 41],
+      iconSize: [64, 80],
     });
 
     if (this.orderLatitude != null && this.orderLongitude != null && this.orderService.order()?.status == 'DISPATCHED') {
@@ -186,9 +186,8 @@ export class OrderStatusPage implements OnInit, AfterViewInit, OnDestroy {
           icon: orderIcon,
           draggable: false,
         }).addTo(this.map);
-
-        this.map.setView(orderCoords, 19);
       }
+      this.map.setView(orderCoords, 18);
     }
 
     if (this.customerLatitude != null && this.customerLongitude != null) {
@@ -204,7 +203,12 @@ export class OrderStatusPage implements OnInit, AfterViewInit, OnDestroy {
       }
     }
 
-    if (this.storeLatitude != null && this.storeLongitude != null) {
+    if (this.storeLatitude != null && this.storeLongitude != null && (
+      this.orderService.order()?.status == 'PENDING' || 
+      this.orderService.order()?.status == 'CONFIRMED' ||
+      this.orderService.order()?.status == 'CONFIRMED_ASSIGNED'
+      )
+    ) {
       const storeCoords: [number, number] = [this.storeLatitude, this.storeLongitude];
 
       if (this.storeMarker) {
@@ -215,6 +219,7 @@ export class OrderStatusPage implements OnInit, AfterViewInit, OnDestroy {
           draggable: false,
         }).addTo(this.map);
       }
+      this.map.setView(storeCoords, 18);
     }
   }
 
