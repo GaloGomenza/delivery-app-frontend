@@ -8,13 +8,13 @@
       "^/api": ""
     }
   },
-  "/assets": {
-    "target": "http://localhost:8447/assets",
+  "/media": {
+    "target": "http://localhost:8447/media",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug",
     "pathRewrite": {
-      "^/assets": ""
+      "^/media": ""
     }
   }
 }
