@@ -9,6 +9,10 @@
       />
     </div>
 
+    @if (buscando) {
+      <p>Cargando...</p>
+    }
+
     @if (results.length > 0) {
       <div class="grupo-form">
         <ul class="lista-sugerencias">

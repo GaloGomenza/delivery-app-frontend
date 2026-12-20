@@ -101,8 +101,8 @@
                     </select>
                 </div>
 
-                <button type="submit" class="btn-submit" [disabled]="formulario.invalid">
-                    Registrarme
+                <button type="submit" class="btn-submit" [disabled]="formulario.invalid || authService.registrando">
+                    {{ authService.registrando ? 'Cargando...' : 'Registrarme' }}
                 </button>
 
             </form>

@@ -14,6 +14,10 @@
         <p>{{ mensaje() }}</p>
     }
 
+    @if (processing()) {
+        <p>Cargando...</p>
+    }
+
     <h3>Solicitudes de repartidores</h3>
 
     @if (riders().length === 0) {

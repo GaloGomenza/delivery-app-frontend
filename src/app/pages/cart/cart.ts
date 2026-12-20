@@ -207,6 +207,11 @@ export class Cart implements OnInit{
     });
   }
 
+  @HostListener('window:pageshow')
+  alVolverALaPagina(): void {
+    this.enviando = false;
+  }
+
   @HostListener('window:beforeunload', ['$event'])
   advertirAlCerrar(event: BeforeUnloadEvent): void {
     if (this.cartService.cart()) {

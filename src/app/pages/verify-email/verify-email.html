@@ -84,9 +84,9 @@
                 <button
                     type="button"
                     (click)="resendEmail()"
-                    [disabled]="formulario.invalid"
+                    [disabled]="formulario.invalid || enviando"
                 >
-                    Reenviar correo
+                    {{ enviando ? 'Cargando...' : 'Reenviar correo' }}
                 </button>
 
             </form>

@@ -6,7 +6,9 @@
     }
   </div>
 
-  @if (cartService.cart(); as cart) {
+  @if (enviando) {
+  <p>Cargando...</p>
+  } @else if (cartService.cart(); as cart) {
   <button type="button" class="btn-volver-comercio" [routerLink]="['/store', cart.storeId, 'detail']">
     ← Volver a {{ cart.storeName }}
   </button>

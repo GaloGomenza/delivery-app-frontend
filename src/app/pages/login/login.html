@@ -41,8 +41,8 @@
 
         @if (authService.needsEmailVerification()) {
 
-        <button type="button" (click)="reenviarVerificacion()">
-            Reenviar correo de verificación
+        <button type="button" (click)="reenviarVerificacion()" [disabled]="enviandoReenvio">
+            {{ enviandoReenvio ? 'Cargando...' : 'Reenviar correo de verificación' }}
         </button>
 
         }

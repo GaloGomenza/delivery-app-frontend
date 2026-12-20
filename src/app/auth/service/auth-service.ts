@@ -33,6 +33,7 @@ export class AuthService {
     public loggedUser = signal<LoggedUser | null>(null);
     public error = signal<string | null>(null);
     public needsEmailVerification = signal<boolean>(false);
+    public registrando = false;
 
     constructor() {
         const token = this.tokenService.getToken();
@@ -80,6 +81,7 @@ export class AuthService {
     }
 
     register(registerData: RegisterRequest) {
+        this.registrando = true;
         this.error.set(null);
 
         this.http.post<MessageResponse>(
@@ -87,6 +89,7 @@ export class AuthService {
             registerData
         ).subscribe({
             next: (data) => {
+                this.registrando = false;
                 this.tokenService.removeToken();
                 this.router.navigate(
                     ['/verify-email'],
@@ -98,6 +101,7 @@ export class AuthService {
                 );
             },
             error: (err) => {
+                this.registrando = false;
                 console.log(err);
                 this.error.set(
                     err.error?.message ??

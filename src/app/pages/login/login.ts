@@ -15,6 +15,8 @@ export class Login {
   public authService = inject(AuthService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
+
+  enviandoReenvio = false;
   
   formulario = this.fb.nonNullable.group(
     {
@@ -46,13 +48,17 @@ export class Login {
         return;
     }
 
+    this.enviandoReenvio = true;
+
     this.authService.resendVerification(email).subscribe({
 
         next: (response) => {
+            this.enviandoReenvio = false;
             this.authService.error.set(response.message);
         },
 
         error: (err) => {
+            this.enviandoReenvio = false;
             this.authService.error.set(
                 err.error?.message ?? 'No se pudo reenviar el correo.'
             );

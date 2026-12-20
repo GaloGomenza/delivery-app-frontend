@@ -22,6 +22,7 @@ export class VerifyEmail implements OnInit {
     >('pending');
 
     public message = signal<string | null>(null);
+    public enviando = false;
 
     formulario = this.fb.nonNullable.group({
         email: [
@@ -73,15 +74,19 @@ export class VerifyEmail implements OnInit {
 
         const email = this.formulario.controls.email.value.trim();
 
+        this.enviando = true;
+
         this.authService.resendVerification(email).subscribe({
 
             next: (response) => {
 
+                this.enviando = false;
                 this.message.set(response.message);
             },
 
             error: (err) => {
 
+                this.enviando = false;
                 this.message.set(
                     err.error?.message ??
                     'No se pudo reenviar el correo.'

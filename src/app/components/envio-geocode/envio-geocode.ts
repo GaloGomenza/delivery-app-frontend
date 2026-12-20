@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { GeocodeService, NominatimResult } from '../../services/geocode-service';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { debounceTime, distinctUntilChanged, filter, switchMap } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, switchMap, tap } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { DeliveryAddressService } from '../../services/delivery-address-service';
 
@@ -18,15 +18,23 @@ export class EnvioGeocode {
   private deliveryAddressService = inject(DeliveryAddressService);
   searchControl = new FormControl('');
   results: NominatimResult[] = [];
+  buscando = false;
 
   constructor() {
     this.searchControl.valueChanges.pipe(
       debounceTime(500), // Wait 500ms after typing stops
       distinctUntilChanged(),
       filter((value): value is string => !!value && value.length > 2),
+      tap(() => this.buscando = true),
       switchMap(query => this.nominatim.search(query + ' Argentina'))
-    ).subscribe(data => {
+    ).subscribe({
+      next: data => {
         this.results = data;
+        this.buscando = false;
+      },
+      error: () => {
+        this.buscando = false;
+      }
     });
   }
 
