@@ -80,6 +80,11 @@
   transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
+.btn-accion:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .btn-confirmar {
   background-color: var(--azul-denim);
   color: #FFFFFF;

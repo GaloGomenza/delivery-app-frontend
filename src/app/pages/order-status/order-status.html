@@ -22,23 +22,30 @@
 
     @if (authService.loggedUser()?.role != null) {
       <div class="acciones-estado">
+        @if (orderService.actualizandoEstado()) {
+          <p>Cargando...</p>
+        }
         @if (order.status === 'PENDING' && authService.loggedUser()?.role === 'ROLE_MERCHANT') {
-          <button type="button" class="btn-accion btn-confirmar" (click)="confirmOrder(order.id)">
+          <button type="button" class="btn-accion btn-confirmar" (click)="confirmOrder(order.id)"
+            [disabled]="orderService.actualizandoEstado()">
             Confirmar
           </button>
-          <button type="button" class="btn-accion btn-rechazar" (click)="cancelOrder(order.id)">
+          <button type="button" class="btn-accion btn-rechazar" (click)="cancelOrder(order.id)"
+            [disabled]="orderService.actualizandoEstado()">
             Rechazar
           </button>
         }
 
         @if (order.status === 'CONFIRMED_ASSIGNED' && authService.loggedUser()?.role === 'ROLE_MERCHANT') {
-          <button type="button" class="btn-accion btn-avanzar" (click)="dispatchOrder(order.id)">
+          <button type="button" class="btn-accion btn-avanzar" (click)="dispatchOrder(order.id)"
+            [disabled]="orderService.actualizandoEstado()">
             Pedido despachado
           </button>
         }
 
         @if (order.status === 'DISPATCHED' && authService.loggedUser()?.role === 'ROLE_RIDER') {
-          <button type="button" class="btn-accion btn-avanzar" (click)="completeOrder(order.id)">
+          <button type="button" class="btn-accion btn-avanzar" (click)="completeOrder(order.id)"
+            [disabled]="orderService.actualizandoEstado()">
             Pedido entregado
           </button>
         }

@@ -39,6 +39,7 @@ export class OrderService {
     order = signal<OrderResponse | null>(null);
     orders = signal<OrderResponse[]>([]);
     error = signal<string>('');
+    actualizandoEstado = signal(false);
 
     getOrderById(id: number) {
         this.error.set('');
@@ -96,13 +97,18 @@ export class OrderService {
   }
 
     updateOrderStatus(orderId: number, body: UpdateOrderStatusRequest) {
+        if (this.actualizandoEstado()) return;
+        this.actualizandoEstado.set(true);
         this.http.patch<OrderResponse>(this.url + '/' + orderId + '/status', body).subscribe({
 
             next: (data) => {
+                this.actualizandoEstado.set(false);
+                this.order.set(data);
                 this.router.navigate(['/orders/' + orderId], { replaceUrl: true });
 
             },
             error: () => {
+                this.actualizandoEstado.set(false);
                 this.error.set('Error asignando pedidos');
             }
 
