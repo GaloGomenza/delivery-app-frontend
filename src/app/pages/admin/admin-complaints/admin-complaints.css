@@ -367,11 +367,50 @@
 }
 
 @media (max-width: 600px) {
+  .controles-header {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filtro-estado,
+  .btn-volver {
+    width: 100%;
+    text-align: center;
+  }
+
+  .tarjeta-reclamo {
+    padding: 1rem;
+    box-shadow: 2px 2px 0px var(--tinta-oscura);
+  }
+
+  .reclamo-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .grilla-datos {
     grid-template-columns: 1fr;
   }
 
   .btn-responder {
     width: 100%;
+  }
+
+  .modal-respuesta {
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 1.15rem;
+    box-shadow: 4px 4px 0px var(--tinta-oscura);
+  }
+
+  .modal-acciones {
+    flex-direction: column-reverse;
+  }
+
+  .btn-cancelar,
+  .btn-enviar {
+    width: 100%;
+    text-align: center;
   }
 }

@@ -76,28 +76,31 @@ h3 {
   box-shadow: 5px 5px 0px var(--tinta-oscura);
 }
 
-.contenedor > p:nth-of-type(3) {
-  grid-column: 1 / -1;
-  justify-content: center;
-}
-
-.contenedor > p:nth-of-type(3) a {
-  flex: 0 1 50%;
+/* === PARTE 1 MODIFICADA: botones 3 y 4 === */
+.contenedor > p:nth-of-type(3) a,
+.contenedor > p:nth-of-type(4) a {
   background-color: var(--bg-crema);
   color: var(--tinta-oscura);
 }
 
-.contenedor > p:nth-of-type(3) a:hover {
+.contenedor > p:nth-of-type(3) a:hover,
+.contenedor > p:nth-of-type(4) a:hover {
   background-color: var(--teal-acento);
   color: #FFFFFF;
   transform: translate(-2px, -2px);
   box-shadow: 5px 5px 0px var(--tinta-oscura);
 }
 
-.contenedor > p a:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px var(--tinta-oscura);
+/* Solo si el 3.er botón es el último (Consumidor), se centra ocupando toda la fila */
+.contenedor > p:nth-of-type(3):last-child {
+  grid-column: 1 / -1;
+  justify-content: center;
 }
+
+.contenedor > p:nth-of-type(3):last-child a {
+  flex: 0 1 50%;
+}
+/* === FIN PARTE 1 === */
 
 .administrar-comercios {
   grid-column: 1 / -1;
@@ -114,7 +117,7 @@ h3 {
   box-shadow: 5px 5px 0px var(--tinta-oscura);
 }
 
-/* 8. Comerciante: botón y dropdown debajo */
+/* Comerciante: botón y dropdown debajo */
 .pedidos-comercio {
   grid-column: 1 / -1;
   display: grid;
@@ -123,7 +126,6 @@ h3 {
   align-items: center;
 }
 
-/* Botón Ver pedidos a la izquierda */
 .pedidos-comercio button {
   width: 100%;
   min-height: 55px;
@@ -136,8 +138,7 @@ h3 {
   cursor: pointer;
   font-size: 0.98rem;
   font-weight: 700;
-  transition: transform 0.12s ease, box-shadow 0.12s ease,
-    background-color 0.15s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
 }
 
 .pedidos-comercio button:hover:not(:disabled) {
@@ -215,19 +216,6 @@ h3 {
   word-break: break-word;
 }
 
-@media (max-width: 560px) {
-  .contenedor {
-    padding: 1.5rem;
-    grid-template-columns: 1fr;
-  }
-
-  .contenedor > p a {
-    min-height: 64px;
-  }
-
-  .pedidos-comercio { grid-template-columns: 1fr; }
-}
-
 /* Bloque de direcciones en Home Consumidor */
 .bloque-direcciones {
   grid-column: 1 / -1;
@@ -286,6 +274,7 @@ h3 {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
+  min-width: 0;
   padding: 0.55rem 0.8rem;
   background-color: #FFFFFF;
   border: 1.2px solid var(--tinta-oscura);
@@ -298,6 +287,8 @@ h3 {
 }
 
 .direccion-chip-texto {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--tinta-oscura);
@@ -332,91 +323,32 @@ h3 {
   color: var(--texto-secundario);
 }
 
-/* Menú de administrador */
-.menu-admin {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.25rem 1rem;
-}
-
-.menu-admin .admin-boton {
-  margin: 0;
-  padding: 0;
-  display: flex;
-  background: none;
-  border: none;
-}
-
-.menu-admin .admin-boton a {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 88px;
-  padding: 1.1rem 1.25rem;
-  font-size: 0.98rem;
-  font-weight: 700;
-  text-align: center;
-  text-decoration: none;
-  border: var(--borde-fino);
-  border-radius: var(--radio-input);
-  box-shadow: 3px 3px 0px var(--tinta-oscura);
-  transition: transform 0.12s ease,
-              box-shadow 0.12s ease,
-              background-color 0.15s ease,
-              color 0.15s ease;
-}
-
-/* Botones azules */
-.menu-admin .admin-azul a {
-  background-color: var(--azul-denim);
-  color: #FFFFFF;
-}
-
-.menu-admin .admin-azul a:hover {
-  background-color: var(--azul-denim-hover);
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0px var(--tinta-oscura);
-}
-
-/* Usuarios: segunda fila, columna derecha */
-.menu-admin .admin-usuarios {
-  grid-column: 1 / -1;
-  width: 50%;
-  justify-self: center;
-}
-
-/* Botones claros */
-.menu-admin .admin-claro a {
-  background-color: var(--bg-crema);
-  color: var(--tinta-oscura);
-}
-
-.menu-admin .admin-claro a:hover {
-  background-color: var(--teal-acento);
-  color: #FFFFFF;
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0px var(--tinta-oscura);
-}
-
-/* Efecto al presionar */
-.menu-admin .admin-boton a:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px var(--tinta-oscura);
-}
-
-/* Adaptación a pantallas pequeñas */
 @media (max-width: 560px) {
-  .menu-admin {
+  :host {
+    padding: 1rem 0.75rem;
+  }
+
+  .contenedor {
+    width: 100%;
+    padding: 1.15rem;
+    grid-template-columns: 1fr;
+    box-shadow: 2px 2px 0px var(--tinta-oscura);
+  }
+
+  .contenedor > p a {
+    min-height: 60px;
+  }
+
+  .contenedor > p:nth-of-type(3):last-child a {
+    flex-basis: 100%;
+  }
+
+  .pedidos-comercio {
     grid-template-columns: 1fr;
   }
 
-  .menu-admin .admin-usuarios {
-    grid-column: auto;
-  }
-
-  .menu-admin .admin-boton a {
-    min-height: 64px;
+  .btn-gestionar-direcciones {
+    width: 100%;
+    text-align: center;
   }
 }
