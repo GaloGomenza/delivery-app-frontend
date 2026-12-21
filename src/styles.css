@@ -687,3 +687,88 @@ td button:disabled {
     text-align: center;
   }
 }
+
+/* === Base responsive global === */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip; /* evita scroll horizontal sin romper position: sticky */
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Protege las imágenes de los mapas de Leaflet */
+.leaflet-container img {
+  max-width: none !important;
+}
+
+/* Evita que direcciones o emails largos estiren las tarjetas */
+.grupo-dato,
+.grupo-dato span,
+.info-pedido > *,
+.tarjeta-pedido,
+.tarjeta-reclamo {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Comodidad en pantallas chicas (celulares) */
+@media (max-width: 600px) {
+  .contenedor {
+    width: calc(100% - 1rem);
+    padding: 1.1rem;
+    border-radius: 16px;
+    box-shadow: 2px 2px 0px var(--tinta-oscura);
+  }
+
+  .encabezado {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  /* Evita el auto-zoom en Safari iOS al tocar inputs o selects */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .info-pedido {
+    grid-template-columns: 1fr;
+  }
+
+  /* Paginación ordenada: texto arriba, botones lado a lado abajo */
+  .paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .paginacion span {
+    order: -1;
+    width: 100%;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+
+  .paginacion button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .modal-backdrop {
+    padding: 0.75rem;
+  }
+}
