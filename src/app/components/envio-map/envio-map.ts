@@ -46,7 +46,7 @@ export class EnvioMap implements AfterViewInit, OnDestroy{
   
         const myIcon = new Icon({
           iconUrl: '/assets/maps/customer-marker-icon.png',
-          iconSize: [25, 41]
+          iconSize: [64, 80]
         })
         if (this.userMarker) {
             this.userMarker = new Marker([latitude, longitude]);

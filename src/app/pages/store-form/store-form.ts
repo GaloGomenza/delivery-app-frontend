@@ -70,18 +70,15 @@ export class StoreForm implements OnInit, AfterViewInit, OnDestroy {
 
 
   getUserLocation() {
-    if (navigator.geolocation) {
 
-      const myIcon = new Icon({
+    const myIcon = new Icon({
         iconUrl: '/assets/maps/store-marker-icon.png',
-        iconSize: [25, 41]
-      })
+        iconSize: [64, 80]
+      });
 
-      navigator.geolocation.getCurrentPosition((position) => {
-
-        const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
-        this.latitude = position.coords.latitude;
-        this.longitude = position.coords.longitude;
+    const coords: [number, number] = [-38.00042, -57.5562];
+        this.latitude = -38.00042;
+        this.longitude = -57.5562;
 
         if (this.userMarker) {
           this.userMarker = new Marker(coords);
@@ -91,7 +88,7 @@ export class StoreForm implements OnInit, AfterViewInit, OnDestroy {
             draggable: true
           })
             .addTo(this.map)
-            .bindPopup('Estas aqui. Mueve el marcador para posicionar exactamente tu comercio.')
+            .bindPopup('Mueve el marcador para posicionar exactamente tu comercio.')
             .openPopup();
 
           this.userMarker.on('dragend', (event) => {
@@ -104,15 +101,7 @@ export class StoreForm implements OnInit, AfterViewInit, OnDestroy {
           })
         }
 
-        this.map.setView(coords, 19);
-      }, () => {
-        alert('No se pudo obtener la geolocalizacion.\nPara poder crear un nuevo comercio activa la geolocalizacion en tu navegador o dispostivo');
-      }
-
-      )
-    } else {
-      alert('Geolocalizacion no soportada por el navegador\nPara poder crear un nuevo comercio activa la geolocalizacion en tu navegador o dispostivo');
-    }
+        this.map.setView(coords, 16);  
 
   }
 
@@ -120,7 +109,7 @@ export class StoreForm implements OnInit, AfterViewInit, OnDestroy {
 
       const myIcon = new Icon({
         iconUrl: '/assets/maps/store-marker-icon.png',
-        iconSize: [25, 41]
+        iconSize: [64, 80]
       })
       if (this.userMarker) {
           this.userMarker = new Marker([latitude, longitude]);
