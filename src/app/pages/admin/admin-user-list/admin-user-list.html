@@ -76,13 +76,13 @@
       <tbody>
         @for (user of users(); track user.id) {
           <tr>
-            <td>{{ user.id }}</td>
-            <td>{{ user.name }}</td>
-            <td>{{ user.lastName }}</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.role }}</td>
-            <td>{{ user.emailVerified ? 'Sí' : 'No' }}</td>
-            <td>
+            <td data-label="ID">{{ user.id }}</td>
+            <td data-label="Nombre">{{ user.name }}</td>
+            <td data-label="Apellido">{{ user.lastName }}</td>
+            <td data-label="Email">{{ user.email }}</td>
+            <td data-label="Rol">{{ user.role }}</td>
+            <td data-label="Verificado?">{{ user.emailVerified ? 'Sí' : 'No' }}</td>
+            <td data-label="Botón">
               <button
                 type="button"
                 (click)="eliminarUsuario(user)"

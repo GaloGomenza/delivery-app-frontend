@@ -55,7 +55,7 @@
         <td data-label="Nombre">{{ p.name }}</td>
         <td data-label="Descripción">{{ p.description }}</td>
         <td data-label="Precio">{{ p.price | currency:'ARS':'symbol-narrow':'1.2-2' }}</td>
-        <td>{{ p.status === 'AVAILABLE' ? 'Disponible' : 'No disponible' }}</td>
+        <td data-label="Estado">{{ p.status === 'AVAILABLE' ? 'Disponible' : 'No disponible' }}</td>
         <td data-label="Botón">
           <a [routerLink]="['/store', storeId, 'products', 'edit', p.id]">Editar</a>
           <button (click)="eliminar(p)">Eliminar</button>

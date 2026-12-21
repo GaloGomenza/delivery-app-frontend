@@ -56,13 +56,13 @@
       <tbody>
         @for (store of stores(); track store.id) {
           <tr>
-            <td>{{ store.id }}</td>
-            <td>{{ store.name }}</td>
-            <td>{{ store.address }}</td>
-            <td>{{ store.ownerId }}</td>
-            <td>{{ store.latitude }}</td>
-            <td>{{ store.longitude }}</td>
-            <td>
+            <td data-label="storeId">{{ store.id }}</td>
+            <td data-label="Nombre">{{ store.name }}</td>
+            <td data-label="Direccion">{{ store.address }}</td>
+            <td data-label="ownerId">{{ store.ownerId }}</td>
+            <td data-label="Latitud">{{ store.latitude }}</td>
+            <td data-label="Longitud">{{ store.longitude }}</td>
+            <td data-label="Botón">
               <button
                 type="button"
                 (click)="eliminarComercio(store)"
