@@ -504,12 +504,6 @@ td button:disabled {
 }
 
 @media (max-width: 480px) {
-  .contenedor,
-  .store-list-container {
-    margin: 1rem;
-    padding: 1.5rem;
-  }
-
   .formulario > a,
   .btn-submit {
     grid-column: 1 / -1;
@@ -520,13 +514,11 @@ td button:disabled {
    VISTAS DE DETALLE (STORE, ORDER, USER DETAIL)
    ========================================================= */
 
-/* 1. Ancho equilibrado para fichas de detalle */
 .contenedor:has(.grupo-id),
 .contenedor:has(.grupo-dato) {
   max-width: 720px;
 }
 
-/* 2. Grilla de datos generales (funciona con .info-store o cualquier div contenedor) */
 .contenedor > div:has(> .grupo-dato),
 .contenedor > div:has(> .grupo-id) {
   display: grid;
@@ -534,7 +526,6 @@ td button:disabled {
   gap: 0.9rem;
 }
 
-/* 4. Tarjetas individuales para cada atributo (.grupo-dato) */
 .grupo-dato {
   display: flex;
   flex-direction: column;
@@ -562,7 +553,6 @@ td button:disabled {
   word-break: break-word;
 }
 
-/* 5. Subsección de listado interno (ej. Productos disponibles o Ítems del pedido) */
 .productos {
   margin-top: 1.75rem;
   padding-top: 1.5rem;
@@ -617,7 +607,6 @@ td button:disabled {
   color: var(--tinta-oscura);
 }
 
-/* 6. Botones inferiores de navegación y acción */
 .contenedor > a {
   display: inline-block;
   margin-top: 1.5rem;
@@ -631,7 +620,6 @@ td button:disabled {
   transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
 }
 
-/* Acción principal (ej. Administrar productos) */
 .contenedor > a.btn-productos {
   background-color: var(--azul-denim);
   color: #FFFFFF;
@@ -643,7 +631,6 @@ td button:disabled {
   box-shadow: 3px 3px 0px var(--tinta-oscura);
 }
 
-/* Acción de edición (detecta cualquier enlace que termine en /edit) */
 .contenedor > a[href$="/edit"] {
   background-color: var(--teal-acento);
   color: #FFFFFF;
@@ -655,7 +642,6 @@ td button:disabled {
   box-shadow: 3px 3px 0px var(--tinta-oscura);
 }
 
-/* Enlace secundario (ej. Volver al listado) */
 .contenedor > a:not(.btn-productos):not([href$="/edit"]) {
   background-color: var(--bg-crema);
   color: var(--tinta-oscura);
@@ -672,7 +658,6 @@ td button:disabled {
   box-shadow: none;
 }
 
-/* 7. Adaptación móvil */
 @media (max-width: 560px) {
   .contenedor > div:has(> .grupo-dato),
   .contenedor > div:has(> .grupo-id) {
@@ -688,7 +673,9 @@ td button:disabled {
   }
 }
 
-/* === Base responsive global === */
+/* =========================================================
+   BASE RESPONSIVE GLOBAL
+   ========================================================= */
 *,
 *::before,
 *::after {
@@ -698,7 +685,7 @@ td button:disabled {
 html,
 body {
   max-width: 100%;
-  overflow-x: clip; /* evita scroll horizontal sin romper position: sticky */
+  overflow-x: clip;
 }
 
 img,
@@ -707,12 +694,10 @@ video {
   height: auto;
 }
 
-/* Protege las imágenes de los mapas de Leaflet */
 .leaflet-container img {
   max-width: none !important;
 }
 
-/* Evita que direcciones o emails largos estiren las tarjetas */
 .grupo-dato,
 .grupo-dato span,
 .info-pedido > *,
@@ -722,10 +707,11 @@ video {
   overflow-wrap: anywhere;
 }
 
-/* Comodidad en pantallas chicas (celulares) */
 @media (max-width: 600px) {
-  .contenedor {
-    width: calc(100% - 1rem);
+  .contenedor,
+  .store-list-container {
+    width: calc(100% - 1.5rem);
+    margin: 1rem auto;
     padding: 1.1rem;
     border-radius: 16px;
     box-shadow: 2px 2px 0px var(--tinta-oscura);
@@ -737,7 +723,6 @@ video {
     gap: 0.75rem;
   }
 
-  /* Evita el auto-zoom en Safari iOS al tocar inputs o selects */
   input,
   select,
   textarea {
@@ -748,7 +733,6 @@ video {
     grid-template-columns: 1fr;
   }
 
-  /* Paginación ordenada: texto arriba, botones lado a lado abajo */
   .paginacion {
     display: flex;
     flex-wrap: wrap;

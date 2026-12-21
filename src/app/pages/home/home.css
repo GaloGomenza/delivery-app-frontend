@@ -11,7 +11,7 @@
   margin: auto;
   padding: 2rem;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem 1rem;
   background-color: var(--bg-superficie);
   border: var(--borde-fino);
@@ -38,10 +38,12 @@ h3 {
   box-shadow: 2px 2px 0px var(--tinta-oscura);
 }
 
-.contenedor > p {
+/* Botones directos (Consumidor, Comerciante y Repartidor) */
+.contenedor > p:not(.error-texto):not(.error) {
   margin: 0;
   padding: 0;
   display: flex;
+  min-width: 0;
   background: none;
   border: none;
 }
@@ -76,32 +78,94 @@ h3 {
   box-shadow: 5px 5px 0px var(--tinta-oscura);
 }
 
-/* === PARTE 1 MODIFICADA: botones 3 y 4 === */
-.contenedor > p:nth-of-type(3) a,
-.contenedor > p:nth-of-type(4) a {
+.contenedor > p:nth-of-type(3) a {
   background-color: var(--bg-crema);
   color: var(--tinta-oscura);
 }
 
-.contenedor > p:nth-of-type(3) a:hover,
-.contenedor > p:nth-of-type(4) a:hover {
+.contenedor > p:nth-of-type(3) a:hover {
   background-color: var(--teal-acento);
   color: #FFFFFF;
   transform: translate(-2px, -2px);
   box-shadow: 5px 5px 0px var(--tinta-oscura);
 }
 
-/* Solo si el 3.er botón es el último (Consumidor), se centra ocupando toda la fila */
 .contenedor > p:nth-of-type(3):last-child {
   grid-column: 1 / -1;
   justify-content: center;
 }
 
 .contenedor > p:nth-of-type(3):last-child a {
-  flex: 0 1 50%;
+  flex: 0 1 calc(50% - 0.5rem);
 }
-/* === FIN PARTE 1 === */
 
+/* Menú del Administrador */
+.menu-admin {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1rem;
+}
+
+.admin-boton {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  min-width: 0;
+  background: none;
+  border: none;
+}
+
+.admin-boton a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88px;
+  padding: 1.1rem 1.25rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  border: var(--borde-fino);
+  border-radius: var(--radio-input);
+  box-shadow: 3px 3px 0px var(--tinta-oscura);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-azul a {
+  background-color: var(--azul-denim);
+  color: #FFFFFF;
+}
+
+.admin-azul a:hover {
+  background-color: var(--azul-denim-hover);
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0px var(--tinta-oscura);
+}
+
+.admin-claro a {
+  background-color: var(--bg-crema);
+  color: var(--tinta-oscura);
+}
+
+.admin-claro a:hover {
+  background-color: var(--teal-acento);
+  color: #FFFFFF;
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0px var(--tinta-oscura);
+}
+
+.admin-usuarios {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+
+.admin-usuarios a {
+  flex: 0 1 calc(50% - 0.5rem);
+}
+
+/* Comerciante */
 .administrar-comercios {
   grid-column: 1 / -1;
 }
@@ -117,11 +181,10 @@ h3 {
   box-shadow: 5px 5px 0px var(--tinta-oscura);
 }
 
-/* Comerciante: botón y dropdown debajo */
 .pedidos-comercio {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   align-items: center;
 }
@@ -130,14 +193,15 @@ h3 {
   width: 100%;
   min-height: 55px;
   padding: 0.8rem 1.2rem;
-  background-color: var(--azul-denim);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
   color: #FFFFFF;
+  background-color: var(--azul-denim);
   border: var(--borde-fino);
   border-radius: var(--radio-input);
   box-shadow: 3px 3px 0px var(--tinta-oscura);
   cursor: pointer;
-  font-size: 0.98rem;
-  font-weight: 700;
   transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
 }
 
@@ -152,6 +216,7 @@ h3 {
   min-width: 0;
   min-height: 55px;
   padding: 0.8rem;
+  font-family: inherit;
   font-size: 0.95rem;
   font-weight: 600;
   background-color: var(--bg-crema);
@@ -167,11 +232,13 @@ h3 {
 }
 
 .contenedor > p a:active,
+.admin-boton a:active,
 .pedidos-comercio button:active {
   transform: translate(1px, 1px);
   box-shadow: 1px 1px 0px var(--tinta-oscura);
 }
 
+/* Estado de Mercado Pago (si aplica) */
 .mercado-pago {
   grid-column: 1 / -1;
   display: flex;
@@ -323,6 +390,7 @@ h3 {
   color: var(--texto-secundario);
 }
 
+/* Adaptación a celulares */
 @media (max-width: 560px) {
   :host {
     padding: 1rem 0.75rem;
@@ -335,14 +403,17 @@ h3 {
     box-shadow: 2px 2px 0px var(--tinta-oscura);
   }
 
-  .contenedor > p a {
+  .contenedor > p a,
+  .admin-boton a {
     min-height: 60px;
   }
 
-  .contenedor > p:nth-of-type(3):last-child a {
+  .contenedor > p:nth-of-type(3):last-child a,
+  .admin-usuarios a {
     flex-basis: 100%;
   }
 
+  .menu-admin,
   .pedidos-comercio {
     grid-template-columns: 1fr;
   }
