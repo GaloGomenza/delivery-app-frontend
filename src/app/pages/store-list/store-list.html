@@ -42,9 +42,9 @@
       <tbody>
         @for (store of stores(); track store.id) {
           <tr>
-            <td>{{ store.name }}</td>
-            <td>{{ store.address }}</td>
-            <td class="actions">
+            <td data-label="Nombre">{{ store.name }}</td>
+            <td data-label="Dirección">{{ store.address }}</td>
+            <td data-label="..." class="actions">
               <a [routerLink]="['/store', store.id, 'detail']">
                 Ver comercio
               </a>

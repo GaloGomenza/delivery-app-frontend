@@ -497,9 +497,108 @@ td button:disabled {
 }
 
 @media (max-width: 720px) {
+  /* La tabla deja de tener marco propio y cada fila se convierte en una ficha */
   table {
     display: block;
-    overflow-x: auto;
+    border: none;
+    background: transparent;
+    overflow: visible;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0 4px 4px 0; /* evita que se corte la sombra de las fichas */
+  }
+
+  tbody tr {
+    display: flex;
+    flex-direction: column;
+    padding: 0.35rem 1rem;
+    background-color: #FFFFFF;
+    border: var(--borde-fino);
+    border-radius: var(--radio-card);
+    box-shadow: 3px 3px 0px var(--tinta-oscura);
+  }
+
+  tbody tr:hover {
+    background-color: #FFFFFF;
+  }
+
+  tbody td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #EADAD0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Muestra el título de la columna arriba del valor cuando el <td> tiene data-label */
+  tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--texto-secundario);
+  }
+
+  tbody td:last-child {
+    border-bottom: none;
+    white-space: normal;
+    text-align: left;
+  }
+
+  /* Si la celda tiene imagen (ej. productos), la centra arriba de la ficha */
+  tbody td:has(img):not(:has(a, button)) {
+    align-items: center;
+    padding: 0.85rem 0 0.7rem;
+  }
+
+  tbody td:has(img):not(:has(a, button))::before {
+    display: none;
+  }
+
+  tbody td img {
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    border: 1.2px solid var(--tinta-oscura);
+    border-radius: 10px;
+  }
+
+  /* Si la celda tiene botones o enlaces de acción, los estira a todo el ancho */
+  tbody td:has(a, button) {
+    align-items: stretch;
+    gap: 0.5rem;
+    padding: 0.8rem 0;
+    white-space: normal;
+    text-align: center;
+  }
+
+  tbody td:has(a, button)::before {
+    display: none;
+  }
+
+  tbody td a,
+  tbody td button {
+    width: 100%;
+    padding: 0.55rem 1rem;
+    font-size: 0.86rem;
+    text-align: center;
+  }
+
+  tbody td a:not(:last-child) {
+    margin-right: 0;
   }
 }
 

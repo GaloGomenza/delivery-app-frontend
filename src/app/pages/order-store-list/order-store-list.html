@@ -30,17 +30,17 @@
       <tbody>
         @for (order of orders(); track order.id) {
           <tr>
-            <td>{{ order.consumerName }}</td>
-            <td>{{ order.paymentType }}</td>
-            <td>
+            <td data-label="Cliente">{{ order.consumerName }}</td>
+            <td data-label="Método de Pago">{{ order.paymentType }}</td>
+            <td data-label="Total">
               <strong class="precio-total">${{ order.total }}</strong>
             </td>
             <td>
-              <span class="badge-estado" [attr.data-status]="order.status">
+              <span data-label="Estado" class="badge-estado" [attr.data-status]="order.status">
                 {{ order.status }}
               </span>
             </td>
-            <td class="actions">
+            <td data-label="..." class="actions">
               <a [routerLink]="['/orders', order.id]">
                 Ver pedido
               </a>

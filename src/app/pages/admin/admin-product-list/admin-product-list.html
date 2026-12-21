@@ -87,17 +87,17 @@
       <tbody>
         @for (product of products(); track product.id) {
           <tr>
-            <td>{{ product.id }}</td>
-            <td>{{ product.name }}</td>
-            <td>{{ product.description }}</td>
-            <td>{{ product.price | currency:'ARS':'symbol-narrow':'1.2-2' }}</td>
-            <td>{{ product.stock }}</td>
-            <td>
+            <td data-label="ID">{{ product.id }}</td>
+            <td data-label="Nombre">{{ product.name }}</td>
+            <td data-label="Descripción">{{ product.description }}</td>
+            <td data-label="Precio">{{ product.price | currency:'ARS':'symbol-narrow':'1.2-2' }}</td>
+            <td data-label="Stock">{{ product.stock }}</td>
+            <td data-label="Estado">
               {{ product.status === 'AVAILABLE' ? 'Disponible' : 'No disponible' }}
             </td>
-            <td>{{ product.storeName }}</td>
-            <td>{{ product.storeId }}</td>
-            <td>
+            <td data-label="Comercio">{{ product.storeName }}</td>
+            <td data-label="storeId">{{ product.storeId }}</td>
+            <td data-label="Boton">
               <button
                 type="button"
                 (click)="eliminarProducto(product)"
